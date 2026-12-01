@@ -1,0 +1,1255 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #f2f3f5;
+  color: #252a32;
+  font-family: Arial, Helvetica, sans-serif;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.game-page {
+  width: min(760px, calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)), calc(74dvh * 1.6));
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.brand {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.8px;
+}
+
+.subtitle {
+  margin-top: 2px;
+  color: #858b96;
+  font-size: 11px;
+}
+
+.game-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.game-panel {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 960 / 600;
+  overflow: hidden;
+  border: 1px solid #dfe2e7;
+  border-radius: 12px;
+  background: #e8e9ed;
+  box-shadow: 0 8px 30px #20293812;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.game-panel:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  border: 0;
+  border-radius: 0;
+  background: #1f242c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 960 / 600;
+  background: #e8e9ed;
+}
+
+.game-panel:fullscreen .game-viewport {
+  width: min(100vw, calc(100vh * 1.6));
+  max-height: 100vh;
+}
+
+.game-canvas {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 960 / 600;
+}
+
+.game-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+
+.hud-top-left {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  pointer-events: none;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+}
+
+.hud-indicator {
+  display: grid;
+  grid-template-columns: 58px 86px 34px;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-label {
+  color: #2b313c;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  line-height: 1;
+}
+
+.hud-bar-track {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(52, 59, 72, 0.16);
+}
+
+.hud-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #dc2626;
+  transition: width 0.08s ease-out;
+}
+
+.hud-value {
+  color: #2b313c;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+  line-height: 1;
+}
+
+.hud-top-right {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+}
+
+.hud-bottom-left {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 150px;
+  pointer-events: none;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+}
+
+.bladder-label {
+  color: #2b313c;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  line-height: 1;
+}
+
+.bladder-bar-track {
+  width: 100%;
+  height: 14px;
+  padding: 2px;
+  border: 2px solid #2b313c;
+  border-radius: 6px 8px 5px 7px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.bladder-bar-fill {
+  height: 100%;
+  border-radius: 3px 4px 2px 4px;
+  background: #e6b52e;
+}
+
+.bladder-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 28px 68px;
+  background: rgba(15, 18, 24, 0.72);
+  font-family: 'Patrick Hand', cursive, sans-serif;
+}
+
+.failed-heading {
+  color: #ef4444;
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  line-height: 1;
+  text-shadow: 3px 3px 0 #1f242c;
+}
+
+.bladder-overlay-message {
+  max-width: 82%;
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.victory-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 28px;
+  background: rgba(25, 34, 46, 0.62);
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  animation: victoryPop 0.28s ease-out;
+}
+
+.victory-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -28px;
+  animation: washroomFall 2.4s ease-in infinite;
+}
+
+.confetti-tp {
+  width: 14px;
+  height: 22px;
+  border: 2px solid #2b313c;
+  border-radius: 3px;
+  background: #ffffff;
+}
+
+.confetti-splash {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #2b313c;
+  border-radius: 50% 50% 50% 0;
+  background: #7dd3fc;
+}
+
+.confetti-star {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #2b313c;
+  border-radius: 3px;
+  background: #fde047;
+}
+
+@keyframes washroomFall {
+  0% {
+    top: -28px;
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    top: 105%;
+    opacity: 0;
+  }
+}
+
+@keyframes victoryPop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.victory-heading {
+  position: relative;
+  color: #fde047;
+  font-size: 54px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  line-height: 1;
+  text-shadow: 3px 3px 0 #2b313c;
+}
+
+.victory-overlay.is-final-completion {
+  background: rgba(18, 25, 38, 0.7);
+  gap: 12px;
+}
+
+.final-celebration-glow {
+  position: absolute;
+  width: 520px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+      rgba(253, 224, 71, 0.28) 0%,
+      rgba(125, 211, 252, 0.14) 45%,
+      rgba(253, 224, 71, 0) 72%);
+  pointer-events: none;
+  animation: finalGlowPulse 2.2s ease-in-out infinite;
+}
+
+.confetti-piece.is-final {
+  animation-duration: 2.1s;
+}
+
+.victory-heading.is-final-heading {
+  font-size: 58px;
+  letter-spacing: 3px;
+  text-align: center;
+  text-shadow: 4px 4px 0 #2b313c, 0 0 22px rgba(253, 224, 71, 0.45);
+  animation: finalHeadingBounce 0.65s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.victory-message.is-final-message {
+  font-size: 32px;
+  letter-spacing: 1.4px;
+  color: #fef08a;
+  text-shadow: 2px 2px 0 #2b313c, 0 2px 10px rgba(0, 0, 0, 0.55);
+  animation: finalMessageFade 0.5s ease-out 0.12s both;
+}
+
+.overlay-action-button.is-final-button {
+  margin-top: 18px;
+  box-shadow: 0 4px 0 #2b313c, 0 8px 20px rgba(22, 163, 74, 0.35);
+}
+
+@keyframes finalGlowPulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes finalHeadingBounce {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) translateY(-14px);
+  }
+
+  65% {
+    opacity: 1;
+    transform: scale(1.06) translateY(2px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes finalMessageFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.victory-message {
+  position: relative;
+  max-width: 84%;
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.victory-subnote {
+  position: relative;
+  margin-top: 6px;
+  color: #7dd3fc;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.overlay-action-button {
+  position: relative;
+  margin-top: 14px;
+  min-width: 148px;
+  padding: 10px 28px;
+  border: 2.5px solid #2b313c;
+  border-radius: 9px 12px 8px 11px;
+  background: #16a34a;
+  color: #ffffff;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  line-height: 1.1;
+}
+
+.overlay-action-button:hover {
+  background: #15803d;
+}
+
+.bladder-replay-button {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 132px;
+  padding: 10px 28px;
+  border: 2.5px solid #2b313c;
+  border-radius: 9px 12px 8px 11px;
+  background: #e6b52e;
+  color: #2b313c;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  line-height: 1.1;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.bladder-replay-button:hover {
+  background: #f0c23c;
+  transform: translateX(-50%) scale(1.03);
+}
+
+.fullscreen-button {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(52, 59, 72, 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #343b48;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.fullscreen-button:hover {
+  background: #ffffff;
+  transform: scale(1.04);
+}
+
+.game-instruction-inside {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 10;
+  transform: translateX(-50%);
+  max-width: calc(100% - 560px);
+  color: #2b313c;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  font-size: clamp(16px, 1.8vw, 24px);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.game-instruction-outside {
+  margin-top: 10px;
+  padding: 0 8px;
+  color: #2b313c;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.center-aim-instruction {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  z-index: 15;
+  transform: translate(-50%, -50%);
+  color: #ffffff;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  font-size: clamp(20px, 2.5vw, 30px);
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+  text-shadow:
+    -2px -2px 0 #2b313c,
+    2px -2px 0 #2b313c,
+    -2px 2px 0 #2b313c,
+    2px 2px 0 #2b313c,
+    0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.center-aim-instruction.is-fading {
+  opacity: 0;
+}
+
+.game-panel:fullscreen .center-aim-instruction {
+  font-size: clamp(32px, 3.4vw, 52px);
+}
+
+.go-button,
+.retry-button {
+  min-width: 104px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #16a34a;
+  color: #ffffff;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.go-button:hover {
+  background: #15803d;
+}
+
+.go-button.is-stopping {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.go-button.is-stopping:hover {
+  background: #b91c1c;
+}
+
+.retry-button {
+  background: #343b48;
+}
+
+.game-panel:fullscreen .hud-top-left {
+  top: 18px;
+  left: 21px;
+  gap: 12.15px;
+}
+
+.game-panel:fullscreen .hud-indicator {
+  grid-template-columns: 141px 209px 83px;
+  gap: 19.4px;
+}
+
+.game-panel:fullscreen .hud-label {
+  font-size: 34px;
+  letter-spacing: 1.46px;
+}
+
+.game-panel:fullscreen .hud-bar-track {
+  height: 14.6px;
+}
+
+.game-panel:fullscreen .hud-value {
+  font-size: 34px;
+}
+
+.game-panel:fullscreen .hud-top-right {
+  top: 18px;
+  right: 18px;
+}
+
+.game-panel:fullscreen .go-button,
+.game-panel:fullscreen .retry-button {
+  min-width: 252.7px;
+  padding: 24.3px 53.5px;
+  border-radius: 24.3px;
+  font-size: 43.7px;
+  letter-spacing: 2.43px;
+}
+
+.game-panel:fullscreen .hud-bottom-left {
+  left: 21px;
+  bottom: 18px;
+  width: 240px;
+  gap: 6px;
+}
+
+.game-panel:fullscreen .bladder-label {
+  font-size: 21px;
+  letter-spacing: 0.9px;
+}
+
+.game-panel:fullscreen .bladder-bar-track {
+  height: 22px;
+  padding: 3px;
+  border-width: 3px;
+  border-radius: 9px 12px 8px 10px;
+}
+
+.game-panel:fullscreen .failed-heading,
+.game-panel:fullscreen .victory-heading {
+  font-size: 92px;
+}
+
+.game-panel:fullscreen .bladder-overlay-message,
+.game-panel:fullscreen .victory-message {
+  font-size: 46px;
+}
+
+.game-panel:fullscreen .victory-subnote {
+  font-size: 34px;
+}
+
+.game-panel:fullscreen .overlay-action-button {
+  min-width: 220px;
+  padding: 16px 44px;
+  border-width: 3.5px;
+  font-size: 36px;
+}
+
+.game-panel:fullscreen .bladder-replay-button {
+  bottom: 38px;
+  min-width: 210px;
+  padding: 16px 44px;
+  border-width: 3.5px;
+  font-size: 36px;
+}
+
+@media (max-width: 650px) {
+  .game-page {
+    width: 96vw;
+    padding: 12px 0;
+  }
+
+  .brand {
+    font-size: 16px;
+  }
+
+  .game-meta {
+    gap: 10px;
+    font-size: 10px;
+  }
+
+  .hud-top-left {
+    top: 8px;
+    left: 10px;
+    gap: 3px;
+  }
+
+  .hud-indicator {
+    grid-template-columns: 46px 56px 28px;
+    gap: 5px;
+  }
+
+  .hud-label,
+  .hud-value {
+    font-size: 11px;
+  }
+
+  .hud-bar-track {
+    height: 4px;
+  }
+
+  .hud-top-right {
+    top: 8px;
+    right: 8px;
+  }
+
+  .go-button,
+  .retry-button {
+    min-width: 78px;
+    padding: 7px 14px;
+    font-size: 14px;
+  }
+
+  .fullscreen-button {
+    right: 8px;
+    bottom: 8px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .hud-bottom-left {
+    left: 8px;
+    bottom: 8px;
+    width: 104px;
+    gap: 2px;
+  }
+
+  .bladder-label {
+    font-size: 10px;
+  }
+
+  .bladder-bar-track {
+    height: 10px;
+    border-width: 1.5px;
+  }
+
+  .failed-heading,
+  .victory-heading {
+    font-size: 34px;
+  }
+
+  .bladder-overlay-message,
+  .victory-message {
+    font-size: 18px;
+  }
+
+  .victory-subnote {
+    font-size: 14px;
+  }
+
+  .bladder-replay-button {
+    bottom: 14px;
+    min-width: 102px;
+    padding: 7px 20px;
+    font-size: 16px;
+  }
+
+  .game-instruction-outside {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+}
+
+
+.intro-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 28px;
+  background:
+    linear-gradient(180deg, #e8e9ed 0%, #e8e9ed 74%, #b9bdc5 74%, #b9bdc5 100%);
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  animation: victoryPop 0.25s ease-out;
+}
+
+.intro-enter-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(163, 168, 177, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(163, 168, 177, 0.25) 1px, transparent 1px);
+  background-size: 80px 80px;
+  pointer-events: none;
+}
+
+.intro-stage-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.intro-character-art {
+  position: absolute;
+  left: 4%;
+  bottom: 13%;
+  height: 52%;
+  width: auto;
+  filter: drop-shadow(0 6px 10px rgba(31, 36, 44, 0.16));
+}
+
+.intro-toilet-art {
+  position: absolute;
+  right: 3%;
+  bottom: 11%;
+  height: 44%;
+  width: auto;
+  filter: drop-shadow(0 6px 10px rgba(31, 36, 44, 0.18));
+}
+
+.intro-card {
+  position: relative;
+  z-index: 2;
+  max-width: 48%;
+  padding: 18px 24px;
+  border: 3px solid #2b313c;
+  border-radius: 14px 18px 13px 16px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 5px 5px 0 #2b313c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.intro-title {
+  color: #fde047;
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 0.98;
+  text-shadow: 2.5px 2.5px 0 #2b313c;
+}
+
+.intro-tagline {
+  color: #2b313c;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  line-height: 1.2;
+}
+
+.intro-primary-button {
+  margin-top: 4px;
+  min-width: 140px;
+  padding: 8px 22px;
+  font-size: 19px;
+  letter-spacing: 1px;
+}
+
+.intro-howto-screen {
+  gap: 16px;
+  background: rgba(232, 233, 237, 0.97);
+}
+
+.howto-heading {
+  color: #fde047;
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 1;
+  text-shadow: 3px 3px 0 #2b313c;
+}
+
+.howto-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  width: min(640px, 92%);
+}
+
+.howto-card {
+  padding: 16px 18px;
+  border: 2.5px solid #2b313c;
+  border-radius: 12px 15px 11px 14px;
+  background: #ffffff;
+  box-shadow: 4px 4px 0 #2b313c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.howto-visual {
+  position: relative;
+  width: 100%;
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 8px;
+  background: #f2f4f7;
+  border: 1.5px dashed #cbd2dc;
+}
+
+.howto-char-img {
+  height: 70px;
+  width: auto;
+  transform: rotate(-10deg);
+}
+
+.howto-arc-badge {
+  padding: 2px 9px;
+  border: 2px solid #2b313c;
+  border-radius: 999px;
+  background: #fde047;
+  color: #2b313c;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.howto-arrow-line {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 78px;
+  height: 20px;
+  transform: rotate(-16deg);
+}
+
+.howto-arrow-shaft {
+  width: 60px;
+  height: 5px;
+  border-radius: 999px;
+  background: #16a36a;
+}
+
+.howto-arrow-head {
+  width: 0;
+  height: 0;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-left: 14px solid #16a36a;
+}
+
+.howto-arrow-grip {
+  position: absolute;
+  right: 2px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #16a36a;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.howto-card-title {
+  margin-top: 2px;
+  color: #2b313c;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.howto-card-desc {
+  color: #4b5563;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.ready-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(25, 34, 46, 0.22);
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+}
+
+.ready-overlay.is-fading-out {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.start-peeing-button {
+  padding: 14px 36px;
+  border: 3px solid #2b313c;
+  border-radius: 12px 16px 11px 14px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  box-shadow: 5px 5px 0 #2b313c, 0 10px 24px rgba(0, 0, 0, 0.25);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.start-peeing-button:hover {
+  background: #15803d;
+  transform: translateY(-2px);
+}
+
+.start-peeing-button:active {
+  transform: translateY(1px);
+  box-shadow: 2px 2px 0 #2b313c;
+}
+
+@media (max-width: 640px) {
+  .intro-card {
+    max-width: 92%;
+    padding: 16px 20px;
+  }
+
+  .intro-title {
+    font-size: 38px;
+  }
+
+  .intro-tagline {
+    font-size: 16px;
+  }
+
+  .howto-heading {
+    font-size: 32px;
+  }
+
+  .howto-cards {
+    gap: 10px;
+  }
+
+  .howto-card {
+    padding: 10px 12px;
+  }
+
+  .howto-visual {
+    height: 60px;
+  }
+
+  .howto-char-img {
+    height: 52px;
+  }
+
+  .howto-card-title {
+    font-size: 16px;
+  }
+
+  .howto-card-desc {
+    font-size: 13px;
+  }
+
+  .start-peeing-button {
+    padding: 10px 26px;
+    font-size: 22px;
+  }
+}
+
+
+.rotate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(20px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  background: rgba(24, 30, 41, 0.92);
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rotate-card {
+  max-width: 320px;
+  width: 100%;
+  padding: 24px 22px;
+  border: 3px solid #2b313c;
+  border-radius: 14px 18px 13px 16px;
+  background: #ffffff;
+  box-shadow: 5px 5px 0 #2b313c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.rotate-icon {
+  color: #16a34a;
+  animation: rotateHint 1.8s ease-in-out infinite;
+}
+
+@keyframes rotateHint {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(90deg);
+  }
+}
+
+.rotate-heading {
+  color: #fde047;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  line-height: 1;
+  text-shadow: 2px 2px 0 #2b313c;
+}
+
+.rotate-message {
+  color: #2b313c;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+@media (max-height: 540px) {
+  .game-page {
+    width: min(
+      calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)),
+      calc((100dvh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.6)
+    );
+    padding:
+      max(6px, env(safe-area-inset-top))
+      max(8px, env(safe-area-inset-right))
+      max(6px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+  }
+
+  .topbar {
+    margin-bottom: 4px;
+  }
+
+  .brand {
+    font-size: 15px;
+  }
+
+  .subtitle {
+    display: none;
+  }
+
+  .game-meta {
+    font-size: 11px;
+  }
+
+  .game-instruction-outside {
+    margin-top: 4px;
+    font-size: 10.5px;
+  }
+
+  .intro-card {
+    max-width: 56%;
+    padding: 12px 18px;
+    gap: 5px;
+  }
+
+  .intro-title {
+    font-size: 32px;
+  }
+
+  .intro-tagline {
+    font-size: 13.5px;
+  }
+
+  .intro-primary-button {
+    min-width: 120px;
+    padding: 6px 18px;
+    font-size: 16px;
+  }
+
+  .intro-howto-screen {
+    gap: 8px;
+    padding: 10px 14px;
+  }
+
+  .howto-heading {
+    font-size: 28px;
+  }
+
+  .howto-cards {
+    gap: 10px;
+  }
+
+  .howto-card {
+    padding: 8px 10px;
+    gap: 4px;
+  }
+
+  .howto-visual {
+    height: 48px;
+  }
+
+  .howto-char-img {
+    height: 42px;
+  }
+
+  .howto-card-title {
+    font-size: 15px;
+  }
+
+  .howto-card-desc {
+    font-size: 12.5px;
+  }
+
+  .start-peeing-button {
+    padding: 9px 24px;
+    font-size: 22px;
+  }
+
+  .victory-heading,
+  .failed-heading {
+    font-size: 36px;
+  }
+
+  .victory-heading.is-final-heading {
+    font-size: 38px;
+  }
+
+  .victory-message,
+  .bladder-overlay-message {
+    font-size: 18px;
+  }
+
+  .victory-message.is-final-message {
+    font-size: 20px;
+  }
+}
