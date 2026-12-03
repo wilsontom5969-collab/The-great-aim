@@ -1,5 +1,12 @@
 import Phaser from 'phaser';
 import { GAME_CONFIG } from '../config/gameConfig';
+import { sfxManager } from '../audio/sfxManager';
+import {
+  CHARACTER_CATALOG,
+  type SavedAttemptState,
+  type SavedGameState,
+  type SavedLayoutSnapshot,
+} from '../storage/saveSystem';
 
 type Result = 'hit' | 'miss' | 'bladder_timeout';
 type DragMode = 'body' | 'pressure' | null;
@@ -52,7 +59,11 @@ type LocationKey =
   | 'location15'
   | 'location16'
   | 'location17'
-  | 'location18';
+  | 'location18'
+  | 'location19'
+  | 'location20'
+  | 'location21'
+  | 'location22';
 
 interface SpawnRegion {
   minX: number;
@@ -67,12 +78,27 @@ interface SolidCollider {
   top: number;
   bottom: number;
   radius: number;
+  restitution?: number;
+  tangentDamping?: number;
+  bounceJitter?: number;
+}
+
+interface HudTheme {
+  topDark: boolean;
+  bottomDark: boolean;
 }
 
 interface LevelLayout {
   backgroundKey: LocationKey;
   targetType: 'toilet' | 'bush' | 'target';
   allowAngledEntry?: boolean;
+  useFlatGround?: boolean;
+  flipBackgroundX?: boolean;
+  flipCharacterX?: boolean;
+  minBodyAngle?: number;
+  maxBodyAngle?: number;
+  initialBodyAngle?: number;
+  hudTheme?: HudTheme;
   characterX: number;
   characterGroundY: number;
   spawnRegions?: SpawnRegion[];
@@ -130,6 +156,7 @@ const LEVEL_LAYOUTS: Record<number, LevelLayout> = {
   3: {
     backgroundKey: 'location2',
     targetType: 'bush',
+    hudTheme: { topDark: true, bottomDark: true },
     characterX: 390,
     characterGroundY: 475,
     target: {
@@ -145,6 +172,7 @@ const LEVEL_LAYOUTS: Record<number, LevelLayout> = {
   4: {
     backgroundKey: 'location2',
     targetType: 'bush',
+    hudTheme: { topDark: true, bottomDark: true },
     characterX: 240,
     characterGroundY: 475,
     target: {
@@ -157,37 +185,53 @@ const LEVEL_LAYOUTS: Record<number, LevelLayout> = {
     targetLabelX: 748,
     targetLabelY: 474,
   },
-  // Location 3 (Levels 5-6): Elevated hill + lower-right grass bush target (~20% more forgiving: 46x26)
+  // Location 3 (Level 5): Backward-aiming experiment — elevated hill on right, bush target behind on bottom-left
   5: {
     backgroundKey: 'location3',
     targetType: 'bush',
-    characterX: 295,
+    flipBackgroundX: true,
+    minBodyAngle: -3.35,
+    maxBodyAngle: 0.85,
+    hudTheme: { topDark: true, bottomDark: true },
+    characterX: 665,
     characterGroundY: 252,
     target: {
-      x: 818,
+      x: 142,
       y: 518,
       radiusX: 46,
       radiusY: 26,
     },
     groundY: 540,
-    targetLabelX: 798,
+    targetLabelX: 122,
     targetLabelY: 552,
     targetLabelColor: '#f3f4f6',
   },
+  // Location 19 (Level 6): Pirate Ship Sunset Deck (elevated backward-downward flex)
   6: {
-    backgroundKey: 'location3',
-    targetType: 'bush',
-    characterX: 185,
-    characterGroundY: 245,
+    backgroundKey: 'location19',
+    targetType: 'target',
+    hudTheme: { topDark: true, bottomDark: true },
+    minBodyAngle: -3.35,
+    maxBodyAngle: 3.35,
+    initialBodyAngle: 0.2,
+    characterX: 745,
+    characterGroundY: 350,
+    spawnRegions: [{ minX: 680, maxX: 830, minY: 342, maxY: 358 }],
+    colliders: [
+      { left: 68, right: 82, top: 356, bottom: 376, radius: 4 },
+      { left: 233, right: 248, top: 366, bottom: 378, radius: 4 },
+      { left: 64, right: 250, top: 375, bottom: 536, radius: 18 },
+      { left: 575, right: 960, top: 362, bottom: 600, radius: 8 },
+    ],
     target: {
-      x: 818,
-      y: 518,
-      radiusX: 46,
-      radiusY: 26,
+      x: 157,
+      y: 360,
+      radiusX: 74,
+      radiusY: 13,
     },
-    groundY: 540,
-    targetLabelX: 798,
-    targetLabelY: 552,
+    groundY: 535,
+    targetLabelX: 137,
+    targetLabelY: 542,
     targetLabelColor: '#f3f4f6',
   },
   // Location 4 (Level 7): Rainy Alley
@@ -195,11 +239,12 @@ const LEVEL_LAYOUTS: Record<number, LevelLayout> = {
     backgroundKey: 'location4',
     targetType: 'target',
     allowAngledEntry: true,
+    hudTheme: { topDark: true, bottomDark: true },
     characterX: 335,
     characterGroundY: 494,
-    spawnRegions: [{ minX: 260, maxX: 405, minY: 461, maxY: 527 }],
+    spawnRegions: [{ minX: 260, maxX: 405, minY: 461, maxY: 515 }],
     colliders: [
-      { left: 696, right: 708, top: 306, bottom: 338, radius: 4 },
+      { left: 696, right: 710, top: 332, bottom: 344, radius: 4 },
       { left: 760, right: 774, top: 288, bottom: 328, radius: 5 },
       { left: 702, right: 774, top: 342, bottom: 378, radius: 12 },
       { left: 714, right: 782, top: 376, bottom: 420, radius: 12 },
@@ -215,12 +260,13 @@ const LEVEL_LAYOUTS: Record<number, LevelLayout> = {
   8: {
     backgroundKey: 'location5',
     targetType: 'target',
+    hudTheme: { topDark: true, bottomDark: true },
     characterX: 355,
     characterGroundY: 495,
     spawnRegions: [{ minX: 280, maxX: 435, minY: 470, maxY: 520 }],
     colliders: [
       { left: 794, right: 838, top: 312, bottom: 382, radius: 6 },
-      { left: 702, right: 738, top: 370, bottom: 392, radius: 5 },
+      { left: 702, right: 734, top: 378, bottom: 392, radius: 5 },
       { left: 786, right: 804, top: 370, bottom: 392, radius: 5 },
       { left: 706, right: 816, top: 386, bottom: 496, radius: 14 },
     ],
@@ -235,37 +281,43 @@ const LEVEL_LAYOUTS: Record<number, LevelLayout> = {
     backgroundKey: 'location6',
     targetType: 'target',
     allowAngledEntry: true,
+    hudTheme: { topDark: true, bottomDark: true },
     characterX: 330,
     characterGroundY: 494,
     spawnRegions: [{ minX: 255, maxX: 410, minY: 444, maxY: 538 }],
     colliders: [
-      { left: 726, right: 786, top: 300, bottom: 328, radius: 8 },
-      { left: 690, right: 712, top: 328, bottom: 391, radius: 8 },
+      { left: 726, right: 786, top: 296, bottom: 322, radius: 8 },
+      { left: 690, right: 714, top: 376, bottom: 396, radius: 6 },
       { left: 758, right: 796, top: 340, bottom: 422, radius: 12 },
       { left: 678, right: 806, top: 378, bottom: 471, radius: 12 },
     ],
-    target: { x: 736, y: 355, radiusX: 20, radiusY: 20 },
+    target: { x: 736, y: 355, radiusX: 13, radiusY: 13 },
     groundY: 483,
     targetLabelX: 716,
     targetLabelY: 477,
     targetLabelColor: '#f3f4f6',
   },
-  // Location 7 (Level 10): Dinosaur Park
+  // Location 7 (Level 10): Dinosaur Park (flipped behind-the-back overhead lob)
   10: {
     backgroundKey: 'location7',
     targetType: 'target',
-    characterX: 375,
+    flipBackgroundX: true,
+    hudTheme: { topDark: true, bottomDark: true },
+    minBodyAngle: -3.45,
+    maxBodyAngle: 3.45,
+    initialBodyAngle: 0.45,
+    characterX: 520,
     characterGroundY: 495,
-    spawnRegions: [{ minX: 325, maxX: 430, minY: 475, maxY: 525 }],
+    spawnRegions: [{ minX: 465, maxX: 565, minY: 475, maxY: 525 }],
     colliders: [
-      { left: 761, right: 784, top: 356, bottom: 410, radius: 4 },
-      { left: 710, right: 735, top: 370, bottom: 412, radius: 4 },
-      { left: 714, right: 782, top: 408, bottom: 446, radius: 12 },
-      { left: 696, right: 794, top: 444, bottom: 504, radius: 10 },
+      { left: 176, right: 199, top: 356, bottom: 410, radius: 4 },
+      { left: 231, right: 250, top: 401, bottom: 414, radius: 4 },
+      { left: 178, right: 246, top: 408, bottom: 446, radius: 12 },
+      { left: 166, right: 264, top: 444, bottom: 504, radius: 10 },
     ],
-    target: { x: 748, y: 403, radiusX: 13, radiusY: 4 },
+    target: { x: 212, y: 403, radiusX: 17, radiusY: 6 },
     groundY: 495,
-    targetLabelX: 728,
+    targetLabelX: 192,
     targetLabelY: 502,
     targetLabelColor: '#2b313c',
   },
@@ -273,11 +325,12 @@ const LEVEL_LAYOUTS: Record<number, LevelLayout> = {
   11: {
     backgroundKey: 'location8',
     targetType: 'target',
+    hudTheme: { topDark: true, bottomDark: true },
     characterX: 320,
     characterGroundY: 505,
     spawnRegions: [{ minX: 250, maxX: 385, minY: 461, maxY: 549 }],
     colliders: [
-      { left: 660, right: 684, top: 375, bottom: 393, radius: 4 },
+      { left: 660, right: 684, top: 382, bottom: 393, radius: 4 },
       { left: 716, right: 740, top: 375, bottom: 393, radius: 4 },
       { left: 662, right: 738, top: 389, bottom: 480, radius: 8 },
     ],
@@ -291,48 +344,57 @@ const LEVEL_LAYOUTS: Record<number, LevelLayout> = {
   12: {
     backgroundKey: 'location9',
     targetType: 'target',
+    hudTheme: { topDark: true, bottomDark: true },
     characterX: 330,
     characterGroundY: 552,
     spawnRegions: [{ minX: 265, maxX: 405, minY: 535, maxY: 572 }],
     colliders: [
-      { left: 718, right: 728, top: 364, bottom: 378, radius: 3 },
+      { left: 718, right: 728, top: 371, bottom: 380, radius: 3 },
       { left: 762, right: 772, top: 364, bottom: 378, radius: 3 },
       { left: 722, right: 768, top: 376, bottom: 400, radius: 8 },
-      { left: 645, right: 865, top: 396, bottom: 495, radius: 6 },
+      { left: 710, right: 865, top: 398, bottom: 565, radius: 6 },
+      { left: 576, right: 710, top: 422, bottom: 565, radius: 6 },
     ],
     target: { x: 745, y: 370, radiusX: 17, radiusY: 5 },
-    groundY: 500,
+    groundY: 555,
     targetLabelX: 725,
     targetLabelY: 420,
     targetLabelColor: '#f3f4f6',
   },
-  // Location 10 (Level 13): Hot Spring Sky Deck
+  // Location 20 (Level 13): Rooftop Science Lab (target left, character right facing target)
   13: {
-    backgroundKey: 'location10',
+    backgroundKey: 'location20',
     targetType: 'target',
-    characterX: 330,
-    characterGroundY: 485,
-    spawnRegions: [{ minX: 245, maxX: 415, minY: 435, maxY: 535 }],
+    flipCharacterX: true,
+    hudTheme: { topDark: true, bottomDark: true },
+    minBodyAngle: -3.35,
+    maxBodyAngle: 3.35,
+    initialBodyAngle: 0,
+    characterX: 685,
+    characterGroundY: 525,
+    spawnRegions: [{ minX: 600, maxX: 785, minY: 500, maxY: 545 }],
     colliders: [
-      { left: 664, right: 682, top: 396, bottom: 416, radius: 5 },
-      { left: 766, right: 794, top: 366, bottom: 416, radius: 6 },
-      { left: 668, right: 786, top: 415, bottom: 466, radius: 10 },
+      { left: 82, right: 102, top: 266, bottom: 312, radius: 6 },
+      { left: 316, right: 338, top: 286, bottom: 312, radius: 6 },
+      { left: 96, right: 322, top: 310, bottom: 374, radius: 14 },
+      { left: 46, right: 382, top: 372, bottom: 565, radius: 8 },
     ],
-    target: { x: 724, y: 406, radiusX: 42, radiusY: 8 },
-    groundY: 465,
-    targetLabelX: 704,
-    targetLabelY: 485,
-    targetLabelColor: '#2b313c',
+    target: { x: 208, y: 286, radiusX: 76, radiusY: 14 },
+    groundY: 530,
+    targetLabelX: 188,
+    targetLabelY: 560,
+    targetLabelColor: '#f3f4f6',
   },
   // Location 11 (Level 14): Underwater Ocean
   14: {
     backgroundKey: 'location11',
     targetType: 'target',
+    hudTheme: { topDark: true, bottomDark: false },
     characterX: 335,
     characterGroundY: 485,
     spawnRegions: [{ minX: 250, maxX: 415, minY: 440, maxY: 535 }],
     colliders: [
-      { left: 696, right: 710, top: 310, bottom: 332, radius: 5 },
+      { left: 696, right: 710, top: 318, bottom: 332, radius: 5 },
       { left: 758, right: 772, top: 310, bottom: 332, radius: 5 },
       { left: 678, right: 792, top: 328, bottom: 452, radius: 22 },
     ],
@@ -346,11 +408,12 @@ const LEVEL_LAYOUTS: Record<number, LevelLayout> = {
   15: {
     backgroundKey: 'location12',
     targetType: 'target',
+    hudTheme: { topDark: true, bottomDark: true },
     characterX: 320,
     characterGroundY: 480,
     spawnRegions: [{ minX: 235, maxX: 405, minY: 425, maxY: 535 }],
     colliders: [
-      { left: 648, right: 688, top: 374, bottom: 398, radius: 6 },
+      { left: 648, right: 688, top: 384, bottom: 398, radius: 6 },
       { left: 748, right: 788, top: 374, bottom: 398, radius: 6 },
       { left: 650, right: 786, top: 395, bottom: 456, radius: 12 },
     ],
@@ -360,37 +423,39 @@ const LEVEL_LAYOUTS: Record<number, LevelLayout> = {
     targetLabelY: 495,
     targetLabelColor: '#2b313c',
   },
-  // Location 13 (Level 16): Hokage Cliff Ramen Counter
+  // Location 21 (Level 16): Hokage Cliff Table-Top Backward Shot (character on table, bowl on ground)
   16: {
-    backgroundKey: 'location13',
+    backgroundKey: 'location21',
     targetType: 'target',
-    characterX: 360,
-    characterGroundY: 558,
-    spawnRegions: [{ minX: 275, maxX: 445, minY: 540, maxY: 575 }],
+    hudTheme: { topDark: true, bottomDark: true },
+    minBodyAngle: -3.35,
+    maxBodyAngle: 3.35,
+    initialBodyAngle: 0.25,
+    characterX: 745,
+    characterGroundY: 374,
+    spawnRegions: [{ minX: 655, maxX: 830, minY: 362, maxY: 384 }],
     colliders: [
-      { left: 722, right: 733, top: 350, bottom: 368, radius: 4 },
-      { left: 779, right: 790, top: 350, bottom: 368, radius: 4 },
-      { left: 726, right: 786, top: 366, bottom: 396, radius: 10 },
-      { left: 576, right: 920, top: 394, bottom: 565, radius: 6 },
+      { left: 234, right: 248, top: 468, bottom: 484, radius: 4 },
+      { left: 324, right: 338, top: 474, bottom: 486, radius: 4 },
+      { left: 242, right: 330, top: 482, bottom: 516, radius: 12 },
+      { left: 575, right: 960, top: 394, bottom: 565, radius: 6 },
     ],
-    target: { x: 756, y: 358, radiusX: 23, radiusY: 7 },
-    groundY: 560,
-    targetLabelX: 736,
-    targetLabelY: 410,
+    target: { x: 286, y: 474, radiusX: 32, radiusY: 6 },
+    groundY: 530,
+    targetLabelX: 266,
+    targetLabelY: 522,
     targetLabelColor: '#f3f4f6',
   },
   // Location 14 (Level 17): One Piece Sunny Beach
   17: {
     backgroundKey: 'location14',
     targetType: 'target',
+    hudTheme: { topDark: true, bottomDark: false },
     characterX: 315,
-    characterGroundY: 445,
-    spawnRegions: [
-      { minX: 230, maxX: 395, minY: 425, maxY: 455 },
-      { minX: 230, maxX: 395, minY: 500, maxY: 545 },
-    ],
+    characterGroundY: 442,
+    spawnRegions: [{ minX: 230, maxX: 395, minY: 424, maxY: 452 }],
     colliders: [
-      { left: 676, right: 689, top: 325, bottom: 342, radius: 4 },
+      { left: 676, right: 689, top: 332, bottom: 342, radius: 4 },
       { left: 727, right: 740, top: 325, bottom: 342, radius: 4 },
       { left: 672, right: 744, top: 340, bottom: 438, radius: 12 },
       { left: 744, right: 764, top: 374, bottom: 436, radius: 6 },
@@ -401,44 +466,59 @@ const LEVEL_LAYOUTS: Record<number, LevelLayout> = {
     targetLabelY: 445,
     targetLabelColor: '#2b313c',
   },
-  // Location 15 (Level 18): Burger & Fries Wafer Land
+  // Location 15 (Level 18): Burger & Fries Wafer Land (rim stance + full 360° front & back flex)
   18: {
     backgroundKey: 'location15',
     targetType: 'target',
-    characterX: 310,
-    characterGroundY: 405,
-    spawnRegions: [
-      { minX: 225, maxX: 395, minY: 367, maxY: 422 },
-      { minX: 225, maxX: 395, minY: 538, maxY: 583 },
-    ],
+    useFlatGround: true,
+    minBodyAngle: -3.35,
+    maxBodyAngle: 3.35,
+    characterX: 794,
+    characterGroundY: 332,
     colliders: [
-      { left: 644, right: 665, top: 316, bottom: 340, radius: 5 },
-      { left: 745, right: 766, top: 316, bottom: 340, radius: 5 },
-      { left: 648, right: 762, top: 338, bottom: 409, radius: 18 },
-      { left: 605, right: 860, top: 406, bottom: 444, radius: 4 },
+      { left: 618, right: 640, top: 316, bottom: 340, radius: 5 },
+      { left: 790, right: 810, top: 336, bottom: 348, radius: 5 },
+      { left: 625, right: 805, top: 338, bottom: 409, radius: 18 },
+      { left: 0, right: 472, top: 404, bottom: 452, radius: 4 },
+      { left: 472, right: 960, top: 406, bottom: 452, radius: 4 },
     ],
-    target: { x: 705, y: 327, radiusX: 40, radiusY: 10 },
-    groundY: 433,
+    target: { x: 712, y: 329, radiusX: 60, radiusY: 12 },
+    groundY: 545,
     targetLabelX: 685,
     targetLabelY: 439,
     targetLabelColor: '#2b313c',
   },
-  // Location 16 (Level 19): Torii Gate Night Shrine
+  // Location 22 (Level 19): Torii Gate Night Shrine (elevated balcony + monolith bounce trick-shot, 30% smaller target)
   19: {
-    backgroundKey: 'location16',
+    backgroundKey: 'location22',
     targetType: 'target',
-    characterX: 325,
-    characterGroundY: 505,
-    spawnRegions: [{ minX: 240, maxX: 405, minY: 450, maxY: 566 }],
+    hudTheme: { topDark: true, bottomDark: true },
+    minBodyAngle: -3.35,
+    maxBodyAngle: 3.35,
+    characterX: 300,
+    characterGroundY: 238,
+    spawnRegions: [{ minX: 245, maxX: 318, minY: 232, maxY: 244 }],
     colliders: [
-      { left: 678, right: 696, top: 373, bottom: 391, radius: 4 },
-      { left: 740, right: 758, top: 373, bottom: 391, radius: 4 },
-      { left: 672, right: 764, top: 389, bottom: 471, radius: 16 },
+      { left: 45, right: 342, top: 240, bottom: 280, radius: 6 },
+      { left: 85, right: 145, top: 280, bottom: 435, radius: 6 },
+      { left: 162, right: 178, top: 396, bottom: 414, radius: 4 },
+      { left: 228, right: 244, top: 398, bottom: 414, radius: 4 },
+      { left: 164, right: 252, top: 412, bottom: 495, radius: 14 },
+      {
+        left: 455,
+        right: 530,
+        top: 155,
+        bottom: 510,
+        radius: 8,
+        restitution: 0.92,
+        tangentDamping: 0.92,
+        bounceJitter: 0,
+      },
     ],
-    target: { x: 718, y: 380, radiusX: 22, radiusY: 7 },
+    target: { x: 203, y: 401, radiusX: 15, radiusY: 5 },
     groundY: 483,
-    targetLabelX: 698,
-    targetLabelY: 491,
+    targetLabelX: 183,
+    targetLabelY: 502,
     targetLabelColor: '#f3f4f6',
   },
   // Location 17 (Level 20): Castle Courtyard
@@ -449,21 +529,21 @@ const LEVEL_LAYOUTS: Record<number, LevelLayout> = {
     characterGroundY: 475,
     spawnRegions: [{ minX: 235, maxX: 405, minY: 435, maxY: 515 }],
     colliders: [
-      { left: 744, right: 800, top: 300, bottom: 382, radius: 16 },
-      { left: 676, right: 693, top: 376, bottom: 394, radius: 4 },
-      { left: 739, right: 756, top: 376, bottom: 394, radius: 4 },
-      { left: 678, right: 768, top: 392, bottom: 472, radius: 18 },
+      { left: 604, right: 626, top: 338, bottom: 356, radius: 5 },
+      { left: 794, right: 816, top: 330, bottom: 356, radius: 5 },
+      { left: 598, right: 822, top: 354, bottom: 466, radius: 22 },
     ],
-    target: { x: 716, y: 384, radiusX: 23, radiusY: 7 },
+    target: { x: 710, y: 340, radiusX: 72, radiusY: 11 },
     groundY: 475,
-    targetLabelX: 696,
-    targetLabelY: 492,
+    targetLabelX: 690,
+    targetLabelY: 518,
     targetLabelColor: '#2b313c',
   },
   // Location 18 (Level 21): Sunset Luxury Rooftop
   21: {
     backgroundKey: 'location18',
     targetType: 'target',
+    hudTheme: { topDark: true, bottomDark: true },
     characterX: 325,
     characterGroundY: 505,
     spawnRegions: [{ minX: 240, maxX: 405, minY: 450, maxY: 566 }],
@@ -517,14 +597,22 @@ const TOILET_PORCELAIN_RECTS = [
   { left: 774, right: 860, top: 466, bottom: 500, radius: 14 },
 ];
 
+export function getLevelAngleRange(level: number): number {
+  const layout = LEVEL_LAYOUTS[level] ?? LEVEL_LAYOUTS[1];
+  return Math.max(
+    Math.abs(layout.minBodyAngle ?? -3.35),
+    Math.abs(layout.maxBodyAngle ?? 3.35)
+  );
+}
+
 export class GameScene extends Phaser.Scene {
   private envGraphics!: Phaser.GameObjects.Graphics;
   private locationBgs = new Map<LocationKey, Phaser.GameObjects.Image>();
   private toiletSprite!: Phaser.GameObjects.Image;
   private targetLabel!: Phaser.GameObjects.Text;
   private aimGraphics!: Phaser.GameObjects.Graphics;
-  private streamGraphics!: Phaser.GameObjects.Graphics;
   private characterMesh!: Phaser.GameObjects.Mesh;
+  private characterFallbackSprite?: Phaser.GameObjects.Image;
   private characterBaseVertices: Array<{ x: number; y: number }> = [];
 
   private currentLevel = 1;
@@ -539,7 +627,7 @@ export class GameScene extends Phaser.Scene {
   private emitting = false;
   private dragMode: DragMode = null;
   private activePointerId: number | null = null;
-  private bodyDragOffset = 0;
+  private lastBodyPointerAngle = 0;
   private droplets: Array<{
     attemptId: number;
     sprite: Phaser.GameObjects.Ellipse;
@@ -579,13 +667,28 @@ export class GameScene extends Phaser.Scene {
   private onEmittingChange?: (emitting: boolean) => void;
   private onBladderChange?: (ratio: number) => void;
   private onAimInstruction?: (message: string) => void;
+  private onHudThemeChange?: (theme: HudTheme) => void;
+  private onStatePersist?: () => void;
+  private onSceneReady?: () => void;
+  private initialSave: SavedGameState | null = null;
+  private activeCharacterId = 'character01';
+
+  private handleWindowBlur = () => {
+    this.dragMode = null;
+    this.activePointerId = null;
+    sfxManager.stopAdjust();
+  };
 
   constructor(
     onResult: (result: Result, accuracy?: number, isFirstAttempt?: boolean) => void,
     onAimChange: (angle: number, pressure: number) => void,
     onEmittingChange?: (emitting: boolean) => void,
     onBladderChange?: (ratio: number) => void,
-    onAimInstruction?: (message: string) => void
+    onAimInstruction?: (message: string) => void,
+    onHudThemeChange?: (theme: HudTheme) => void,
+    onStatePersist?: () => void,
+    initialSave?: SavedGameState | null,
+    onSceneReady?: () => void
   ) {
     super('GameScene');
     this.onResult = onResult;
@@ -593,6 +696,10 @@ export class GameScene extends Phaser.Scene {
     this.onEmittingChange = onEmittingChange;
     this.onBladderChange = onBladderChange;
     this.onAimInstruction = onAimInstruction;
+    this.onHudThemeChange = onHudThemeChange;
+    this.onStatePersist = onStatePersist;
+    this.initialSave = initialSave ?? null;
+    this.onSceneReady = onSceneReady;
   }
 
   private get pivotX() { return this.activeCharacterX; }
@@ -608,9 +715,14 @@ export class GameScene extends Phaser.Scene {
     return this.layout.target;
   }
 
+  private get characterFacingSign() {
+    return this.layout.flipCharacterX ? -1 : 1;
+  }
+
   // The stream direction follows the upper-body rotation.
   private get streamAngle() {
-    return this.bodyAngle - 0.15;
+    const baseAngle = this.bodyAngle - 0.15;
+    return this.layout.flipCharacterX ? Math.PI - baseAngle : baseAngle;
   }
 
   // Stream origin sits at the character's pelvic region and rotates with the upper body.
@@ -621,7 +733,7 @@ export class GameScene extends Phaser.Scene {
     const s = Math.sin(this.bodyAngle);
 
     return {
-      x: this.pivotX + localX * c - localY * s,
+      x: this.pivotX + this.characterFacingSign * (localX * c - localY * s),
       y: this.pivotY + localX * s + localY * c,
     };
   }
@@ -634,12 +746,16 @@ export class GameScene extends Phaser.Scene {
   }
 
   private getLaunchSpeed() {
-    return (390 + this.pressure * 220) * 0.35;
+    const baseSpeed =
+      this.pressure < 0.3
+        ? (this.pressure / 0.3) * (390 + 0.3 * 220)
+        : 390 + this.pressure * 220;
+    return baseSpeed * 0.35;
   }
 
   private getPressureHandle() {
     const origin = this.streamOrigin;
-    const distance = 70 + this.pressure * 135;
+    const distance = 26 + this.pressure * 180;
 
     return {
       x: origin.x + Math.cos(this.streamAngle) * distance,
@@ -648,9 +764,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.image('character01', '/characters/character01-hq.png');
+    for (const char of CHARACTER_CATALOG) {
+      this.load.image(char.id, char.textureSrc);
+    }
     this.load.image('toilet01', '/toilets/toilet01.png');
-    for (let i = 2; i <= 18; i++) {
+    for (let i = 2; i <= 22; i++) {
       this.load.image(`location${i}`, `/locations/location${i}.png`);
     }
   }
@@ -659,25 +777,36 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.setZoom(2);
     this.cameras.main.centerOn(GAME_CONFIG.width / 2, GAME_CONFIG.height / 2);
 
-    this.createSmoothTexture('character01', 'character01-smooth', 1024);
+    for (const char of CHARACTER_CATALOG) {
+      this.createSmoothTexture(char.id, `${char.id}-smooth`, 1024);
+    }
     this.createSmoothTexture('toilet01', 'toilet01-smooth', 1024);
 
     this.drawEnvironment();
 
     this.aimGraphics = this.add.graphics();
-    this.streamGraphics = this.add.graphics();
 
     this.drawCharacter();
     this.drawTarget();
-    this.applyLevelLayout(this.currentLevel);
+    if (this.initialSave) {
+      this.restoreFromSave(this.initialSave);
+      this.initialSave = null;
+    } else {
+      this.applyLevelLayout(this.currentLevel);
+    }
     this.drawControls();
 
     this.input.on('pointerdown', this.handlePointerDown, this);
     this.input.on('pointermove', this.handlePointerMove, this);
     this.input.on('pointerup', this.handlePointerUp, this);
     this.input.on('pointerupoutside', this.handlePointerUp, this);
+    this.input.on('pointercancel', this.handlePointerUp, this);
+    window.addEventListener('blur', this.handleWindowBlur);
+    this.events.once('shutdown', this.shutdown, this);
+    this.events.once('destroy', this.shutdown, this);
 
     this.onAimChange(this.streamAngle, this.pressure);
+    this.onSceneReady?.();
   }
 
   private drawEnvironment() {
@@ -703,7 +832,7 @@ export class GameScene extends Phaser.Scene {
     g.lineBetween(0, 235, 960, 235);
 
     this.locationBgs.clear();
-    for (let i = 2; i <= 18; i++) {
+    for (let i = 2; i <= 22; i++) {
       const key = `location${i}` as LocationKey;
       const bg = this.add.image(480, 300, key);
       bg.setDisplaySize(960, 600);
@@ -768,7 +897,7 @@ export class GameScene extends Phaser.Scene {
     this.characterMesh = this.add.mesh(
       this.pivotX,
       this.pivotY,
-      'character01-smooth'
+      `${this.activeCharacterId}-smooth`
     );
 
     // No indices: each generated vertex maps directly to its base position.
@@ -778,10 +907,32 @@ export class GameScene extends Phaser.Scene {
     this.characterMesh.setScale(CHARACTER_SCALE);
     this.characterMesh.ignoreDirtyCache = true;
 
+    if (this.game.renderer.type === Phaser.CANVAS) {
+      this.characterMesh.setVisible(false);
+      this.characterFallbackSprite = this.add.image(
+        this.pivotX,
+        this.pivotY,
+        this.activeCharacterId
+      );
+      this.characterFallbackSprite.setOrigin(
+        0.5,
+        CHARACTER_WAIST_Y / CHARACTER_IMAGE_HEIGHT
+      );
+      this.characterFallbackSprite.setScale(CHARACTER_SCALE);
+    }
+
     this.updateCharacterMesh();
   }
 
   private updateCharacterMesh() {
+    const flipX = this.characterFacingSign;
+    if (this.characterFallbackSprite) {
+      this.characterFallbackSprite.setFlipX(Boolean(this.layout.flipCharacterX));
+      this.characterFallbackSprite.setRotation(flipX * this.bodyAngle);
+      return;
+    }
+    this.characterMesh.setScale(flipX * CHARACTER_SCALE, CHARACTER_SCALE);
+
     if (!this.characterMesh) return;
 
     const vertexCount = Math.min(
@@ -885,12 +1036,32 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  public setCharacter(characterId: string) {
+    const valid = CHARACTER_CATALOG.some((c) => c.id === characterId);
+    const nextId = valid ? characterId : 'character01';
+    if (this.activeCharacterId === nextId) return;
+    this.activeCharacterId = nextId;
+    if (!this.scene.isActive()) return;
+
+    const smoothKey = `${nextId}-smooth`;
+    if (this.characterMesh && this.textures.exists(smoothKey)) {
+      this.characterMesh.setTexture(smoothKey);
+      this.characterMesh.setOrtho(this.characterMesh.width, this.characterMesh.height);
+      this.updateCharacterMesh();
+    }
+    if (this.characterFallbackSprite && this.textures.exists(nextId)) {
+      this.characterFallbackSprite.setTexture(nextId);
+    }
+  }
+
   public setGameplayActive(active: boolean) {
     this.gameplayActive = active;
+    sfxManager.setGameplayActive(active);
     if (!active) {
       this.dragMode = null;
       this.activePointerId = null;
       this.emitting = false;
+      sfxManager.stopLoops();
     }
   }
 
@@ -922,7 +1093,7 @@ export class GameScene extends Phaser.Scene {
       const x = Math.round(Phaser.Math.FloatBetween(region.minX, region.maxX));
       const y = Math.round(Phaser.Math.FloatBetween(region.minY, region.maxY));
 
-      const horizontalDistance = layout.target.x - x;
+      const horizontalDistance = Math.abs(layout.target.x - x);
       if (
         horizontalDistance < RANDOM_MIN_TARGET_DISTANCE ||
         horizontalDistance > RANDOM_MAX_TARGET_DISTANCE
@@ -953,13 +1124,102 @@ export class GameScene extends Phaser.Scene {
     return chosen;
   }
 
-  private applyLevelLayout(level: number) {
+  public getSaveSnapshot(): {
+    layoutSnapshot: SavedLayoutSnapshot;
+    attemptState: SavedAttemptState;
+  } {
+    const minAngle = this.layout.minBodyAngle ?? -3.35;
+    const maxAngle = this.layout.maxBodyAngle ?? 3.35;
+    return {
+      layoutSnapshot: {
+        level: this.currentLevel,
+        characterX: this.activeCharacterX,
+        characterGroundY: this.activeCharacterGroundY,
+        targetX: this.layout.target.x,
+        targetY: this.layout.target.y,
+        flexibleCharacter: minAngle < -1 || maxAngle > 1,
+        flipBackgroundX: Boolean(this.layout.flipBackgroundX),
+        minBodyAngle: minAngle,
+        maxBodyAngle: maxAngle,
+        initialBodyAngle: this.layout.initialBodyAngle ?? 0,
+      },
+      attemptState: {
+        bodyAngle: this.bodyAngle,
+        pressure: this.pressure,
+        bladderRemainingMs: this.bladderRemainingMs,
+        bladderStarted: this.bladderStarted,
+        levelAttemptCount: this.levelAttemptCount,
+        wasEmitting: this.emitting,
+      },
+    };
+  }
+
+  private restoreFromSave(save: SavedGameState) {
+    const level = Phaser.Math.Clamp(save.currentLevel, 1, 21);
+    this.currentLevel = level;
+    const layout = LEVEL_LAYOUTS[level] ?? LEVEL_LAYOUTS[1];
+    const overrideSpawn =
+      layout.spawnRegions &&
+      layout.spawnRegions.length > 0 &&
+      save.layoutSnapshot &&
+      save.layoutSnapshot.level === level
+        ? {
+            x: save.layoutSnapshot.characterX,
+            y: save.layoutSnapshot.characterGroundY,
+          }
+        : null;
+
+    this.applyLevelLayout(level, overrideSpawn);
+
+    if (save.attemptState) {
+      const minAngle = this.layout.minBodyAngle ?? -3.35;
+      const maxAngle = this.layout.maxBodyAngle ?? 3.35;
+      this.bodyAngle = Phaser.Math.Clamp(
+        save.attemptState.bodyAngle,
+        minAngle,
+        maxAngle
+      );
+      this.pressure = Math.max(0.02, save.attemptState.pressure);
+      this.bladderRemainingMs = Phaser.Math.Clamp(
+        save.attemptState.bladderRemainingMs,
+        0,
+        this.bladderDurationMs
+      );
+      this.bladderStarted = save.attemptState.bladderStarted;
+      this.levelAttemptCount = save.attemptState.levelAttemptCount;
+    }
+
+    this.levelWon = save.status === 'hit' || save.status === 'completed';
+    this.bladderTimedOut = save.status === 'bladder_timeout';
+    this.timeoutReported = this.bladderTimedOut;
+    this.emitting = false;
+    this.gameplayActive =
+      save.introCompleted && !this.levelWon && !this.bladderTimedOut;
+    this.bladderActive =
+      this.gameplayActive &&
+      this.bladderStarted &&
+      !this.levelWon &&
+      !this.bladderTimedOut;
+
+    this.characterMesh.setPosition(this.pivotX, this.pivotY);
+    this.characterFallbackSprite?.setPosition(this.pivotX, this.pivotY);
+    this.updateCharacterMesh();
+    this.refreshControls();
+    this.onBladderChange?.(this.bladderRemainingMs / this.bladderDurationMs);
+  }
+
+  private applyLevelLayout(
+    level: number,
+    overrideSpawn: { x: number; y: number } | null = null
+  ) {
     this.layout = LEVEL_LAYOUTS[level] ?? LEVEL_LAYOUTS[1];
 
     const isToiletLevel = this.layout.targetType === 'toilet';
     this.envGraphics.setVisible(this.layout.backgroundKey === 'location1');
     for (const [key, bg] of this.locationBgs.entries()) {
-      bg.setVisible(this.layout.backgroundKey === key);
+      const isCurrent = this.layout.backgroundKey === key;
+      bg.setVisible(isCurrent);
+      bg.setFlipX(isCurrent && Boolean(this.layout.flipBackgroundX));
     }
     this.toiletSprite.setVisible(isToiletLevel);
 
@@ -968,7 +1228,7 @@ export class GameScene extends Phaser.Scene {
       this.toiletSprite.setPosition(TOILET_WORLD_X + dx, TOILET_WORLD_Y);
     }
 
-    const spawn = this.selectCharacterPosition(this.layout, level);
+    const spawn = overrideSpawn ?? this.selectCharacterPosition(this.layout, level);
     this.activeCharacterX = spawn.x;
     this.activeCharacterGroundY = spawn.y;
 
@@ -978,11 +1238,18 @@ export class GameScene extends Phaser.Scene {
     );
     this.targetLabel.setColor(this.layout.targetLabelColor ?? '#2b313c');
 
-    this.bodyAngle = 0;
+    this.bodyAngle = this.layout.initialBodyAngle ?? 0;
     this.pressure = GAME_CONFIG.initialPower;
     this.characterMesh.setPosition(this.pivotX, this.pivotY);
+    this.characterFallbackSprite?.setPosition(this.pivotX, this.pivotY);
     this.updateCharacterMesh();
     this.refreshControls();
+    this.onHudThemeChange?.(
+      this.layout.hudTheme ?? { topDark: false, bottomDark: false }
+    );
+    if (!overrideSpawn) {
+      this.onStatePersist?.();
+    }
   }
 
   private drawControls() {
@@ -1039,6 +1306,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private handlePointerDown(pointer: Phaser.Input.Pointer) {
+    sfxManager.unlock();
     if (
       !this.gameplayActive ||
       this.emitting ||
@@ -1054,13 +1322,14 @@ export class GameScene extends Phaser.Scene {
     const pressureDistance = Phaser.Math.Distance.Between(
       world.x, world.y, pressure.x, pressure.y
     );
-    const pressureGrabRadius = pointer.wasTouch ? 42 : 30;
+    const pressureGrabRadius = pointer.wasTouch ? 46 : 30;
 
     // The pressure arrow controls pressure only.
     if (pressureDistance < pressureGrabRadius) {
       this.startBladderTimerIfNeeded();
       this.dragMode = 'pressure';
       this.activePointerId = pointer.id;
+      sfxManager.startAdjust();
       this.updatePressure(world.x, world.y);
       return;
     }
@@ -1068,23 +1337,29 @@ export class GameScene extends Phaser.Scene {
     // A generous grab area covers the visible upper character.
     // The pressure arrow is checked first, so the two controls stay separate.
     // Only the upper-body region controls bending; legs remain stationary.
+    const allowsBackwardBend = (this.layout.minBodyAngle ?? -3.35) < -1;
+    const allowsForwardBend = (this.layout.maxBodyAngle ?? 3.35) > 1;
+    const bodyPadLeft = allowsBackwardBend ? 135 : pointer.wasTouch ? 90 : 75;
+    const bodyPadRight = allowsForwardBend ? 135 : pointer.wasTouch ? 90 : 75;
+    const bodyTopOffset = pointer.wasTouch ? 140 : 130;
+    const bodyBottomOffset =
+      allowsBackwardBend || allowsForwardBend ? 115 : pointer.wasTouch ? 28 : 15;
     const onCharacter =
-      world.x >= this.pivotX - 75 &&
-      world.x <= this.pivotX + 75 &&
-      world.y >= this.pivotY - 130 &&
-      world.y <= this.pivotY + 15;
+      world.x >= this.pivotX - bodyPadLeft &&
+      world.x <= this.pivotX + bodyPadRight &&
+      world.y >= this.pivotY - bodyTopOffset &&
+      world.y <= this.pivotY + bodyBottomOffset;
 
     if (onCharacter) {
       this.startBladderTimerIfNeeded();
       this.dragMode = 'body';
       this.activePointerId = pointer.id;
+      sfxManager.startAdjust();
 
-      const pointerAngle = Math.atan2(
+      this.lastBodyPointerAngle = Math.atan2(
         world.y - this.pivotY,
-        world.x - this.pivotX
+        this.characterFacingSign * (world.x - this.pivotX)
       );
-
-      this.bodyDragOffset = pointerAngle - this.bodyAngle;
     }
   }
 
@@ -1112,20 +1387,31 @@ export class GameScene extends Phaser.Scene {
     if (this.activePointerId !== null && pointer.id !== this.activePointerId) {
       return;
     }
+    const hadDrag = this.dragMode !== null;
     this.dragMode = null;
     this.activePointerId = null;
+    if (hadDrag) {
+      sfxManager.stopAdjust();
+      this.onStatePersist?.();
+    }
   }
 
   private updateBody(pointerX: number, pointerY: number) {
-    const dx = pointerX - this.pivotX;
+    const dx = this.characterFacingSign * (pointerX - this.pivotX);
     const dy = pointerY - this.pivotY;
 
     const pointerAngle = Math.atan2(dy, dx);
+    const delta = Phaser.Math.Angle.Wrap(
+      pointerAngle - this.lastBodyPointerAngle
+    );
+    this.lastBodyPointerAngle = pointerAngle;
 
+    const minAngle = this.layout.minBodyAngle ?? -3.35;
+    const maxAngle = this.layout.maxBodyAngle ?? 3.35;
     const targetAngle = Phaser.Math.Clamp(
-      pointerAngle - this.bodyDragOffset,
-      -0.85,
-      0.85
+      this.bodyAngle + delta,
+      minAngle,
+      maxAngle
     );
 
     // Smooth the rotation while keeping direct drag responsiveness.
@@ -1146,11 +1432,8 @@ export class GameScene extends Phaser.Scene {
       dx * Math.cos(this.streamAngle) +
       dy * Math.sin(this.streamAngle);
 
-    this.pressure = Phaser.Math.Clamp(
-      (projectedDistance - 70) / 135,
-      0.3,
-      1.1
-    );
+    // Unbounded upper pull ("infinite pull"), with minimum pull down to 2% (0.02).
+    this.pressure = Math.max(0.02, (projectedDistance - 26) / 180);
 
     this.refreshControls();
   }
@@ -1158,6 +1441,7 @@ export class GameScene extends Phaser.Scene {
   private refreshControls() {
     this.drawControls();
     this.onAimChange(this.streamAngle, this.pressure);
+    this.onSceneReady?.();
   }
 
   public toggleFire(): boolean {
@@ -1173,8 +1457,10 @@ export class GameScene extends Phaser.Scene {
       this.activeAttemptId = null;
       this.emitting = false;
       this.dragMode = null;
+      sfxManager.stopAdjust();
       this.drawControls();
       this.onEmittingChange?.(false);
+      this.onStatePersist?.();
       return false;
     }
 
@@ -1200,8 +1486,10 @@ export class GameScene extends Phaser.Scene {
 
     this.emitting = true;
     this.dragMode = null;
+    sfxManager.stopAdjust();
     this.aimGraphics.clear();
     this.onEmittingChange?.(true);
+    this.onStatePersist?.();
     return true;
   }
 
@@ -1232,6 +1520,8 @@ export class GameScene extends Phaser.Scene {
       this.victoryDelayRemainingMs = Math.max(0, this.victoryDelayRemainingMs - delta);
       if (this.victoryDelayRemainingMs <= 0) {
         this.victoryPending = false;
+        sfxManager.setGameplayActive(false);
+        sfxManager.playFlush();
         this.onResult('hit', this.victoryAccuracy, this.victoryFirstAttempt);
       }
     }
@@ -1241,7 +1531,14 @@ export class GameScene extends Phaser.Scene {
       this.bladderRemainingMs = Math.max(0, this.bladderRemainingMs - delta);
       this.onBladderChange?.(this.bladderRemainingMs / this.bladderDurationMs);
 
+      if (this.bladderRemainingMs > 0 && this.bladderRemainingMs <= 3000) {
+        sfxManager.startBombTick();
+      } else {
+        sfxManager.stopBombTick();
+      }
+
       if (this.bladderRemainingMs <= 0) {
+        sfxManager.stopBombTick();
         this.bladderActive = false;
         this.bladderTimedOut = true;
         this.emitting = false;
@@ -1281,17 +1578,18 @@ export class GameScene extends Phaser.Scene {
     }
 
     const opening = this.currentOpening;
-    const groundY = this.layout.groundY;
+    let hasAirborneUntouchedDroplet = false;
 
     for (const droplet of this.droplets) {
       // Landed droplets remain stationary until their batch's cleanup fade runs.
       if (droplet.landed) continue;
 
       if (droplet.enteringToilet) {
-        const entryDurationMs = this.layout.targetType === 'target' ? 110 : 180;
+        const entryDurationMs = this.layout.targetType === 'target' ? 95 : 160;
         droplet.entryElapsedMs += delta;
-        droplet.sprite.x += droplet.vx * dt;
-        droplet.sprite.y += droplet.vy * dt;
+        // Damp horizontal motion and sink into the opening so droplets drop inside cleanly.
+        droplet.sprite.x += droplet.vx * 0.2 * dt;
+        droplet.sprite.y += Math.max(24, droplet.vy * 0.45) * dt;
 
         const progress = Math.min(1, droplet.entryElapsedMs / entryDurationMs);
         droplet.sprite.setAlpha(0.95 * (1 - progress));
@@ -1343,39 +1641,6 @@ export class GameScene extends Phaser.Scene {
         const sampleX = Phaser.Math.Linear(previousX, x, t);
         const sampleY = Phaser.Math.Linear(previousY, y, t);
 
-        const hit = this.findPorcelainCollision(sampleX, sampleY);
-        if (hit) {
-          nextX = sampleX - hit.dist * hit.nx + hit.nx * 0.5;
-          nextY = sampleY - hit.dist * hit.ny + hit.ny * 0.5;
-
-          const vn = droplet.vx * hit.nx + droplet.vy * hit.ny;
-          if (vn < 0) {
-            droplet.bounces++;
-
-            const vtX = droplet.vx - vn * hit.nx;
-            const vtY = droplet.vy - vn * hit.ny;
-            const restitution = 0.32 * Math.pow(0.85, Math.min(droplet.bounces - 1, 5));
-            const tangentDamping = 0.55;
-
-            droplet.vx =
-              vtX * tangentDamping -
-              vn * restitution * hit.nx +
-              Phaser.Math.FloatBetween(-10, 10);
-            droplet.vy = vtY * tangentDamping - vn * restitution * hit.ny;
-
-            if (
-              droplet.bounces >= 6 &&
-              hit.ny < -0.5 &&
-              Math.hypot(droplet.vx, droplet.vy) < 18
-            ) {
-              droplet.landed = true;
-              droplet.vx = 0;
-              droplet.vy = 0;
-            }
-          }
-          break;
-        }
-
         if (canEnterTarget) {
           const bowlX = (sampleX - opening.x) / opening.radiusX;
           const bowlY = (sampleY - opening.y) / opening.radiusY;
@@ -1391,10 +1656,49 @@ export class GameScene extends Phaser.Scene {
             break;
           }
         }
+
+        const hit =
+          this.findPorcelainCollision(sampleX, sampleY) ??
+          this.findCharacterCollision(sampleX, sampleY, droplet.bounces);
+        if (hit) {
+          nextX = sampleX - hit.dist * hit.nx + hit.nx * 0.5;
+          nextY = sampleY - hit.dist * hit.ny + hit.ny * 0.5;
+
+          const vn = droplet.vx * hit.nx + droplet.vy * hit.ny;
+          if (vn < 0) {
+            droplet.bounces++;
+
+            const vtX = droplet.vx - vn * hit.nx;
+            const vtY = droplet.vy - vn * hit.ny;
+            const restitution =
+              hit.restitution ??
+              0.32 * Math.pow(0.85, Math.min(droplet.bounces - 1, 5));
+            const tangentDamping = hit.tangentDamping ?? 0.55;
+            const jitter = hit.bounceJitter ?? 10;
+
+            droplet.vx =
+              vtX * tangentDamping -
+              vn * restitution * hit.nx +
+              (jitter > 0 ? Phaser.Math.FloatBetween(-jitter, jitter) : 0);
+            droplet.vy = vtY * tangentDamping - vn * restitution * hit.ny;
+
+            if (
+              droplet.bounces >= 6 &&
+              hit.ny < -0.5 &&
+              Math.hypot(droplet.vx, droplet.vy) < 18
+            ) {
+              droplet.landed = true;
+              droplet.vx = 0;
+              droplet.vy = 0;
+            }
+          }
+          break;
+        }
       }
 
       if (enteredToilet) {
         // Sink visibly into the target opening before disappearing.
+        sfxManager.playTargetEntry();
         droplet.enteringToilet = true;
         droplet.entryElapsedMs = 0;
         droplet.sprite.setPosition(entryX, entryY);
@@ -1413,6 +1717,8 @@ export class GameScene extends Phaser.Scene {
       droplet.sprite.setPosition(nextX, nextY);
       droplet.sprite.setRotation(Math.atan2(droplet.vy, droplet.vx));
 
+      const dropletGroundY = this.getGroundYAt(nextX);
+
       // Screen edges stop the droplet.
       if (nextX < 0 || nextX > 960) {
         droplet.landed = true;
@@ -1420,14 +1726,14 @@ export class GameScene extends Phaser.Scene {
         droplet.vy = 0;
         droplet.sprite.setPosition(
           Phaser.Math.Clamp(nextX, 0, 960),
-          Phaser.Math.Clamp(nextY, 0, groundY)
+          Phaser.Math.Clamp(nextY, 0, dropletGroundY)
         );
         continue;
       }
 
       // Ground impact: each droplet gets its own bounce and scatter.
-      if (nextY >= groundY) {
-        droplet.sprite.setPosition(nextX, groundY);
+      if (nextY >= dropletGroundY) {
+        droplet.sprite.setPosition(nextX, dropletGroundY);
         droplet.bounces++;
 
         // Bounce upward, losing energy on every ground contact.
@@ -1444,7 +1750,18 @@ export class GameScene extends Phaser.Scene {
           droplet.vy = 0;
         }
       }
+
+      if (!droplet.landed && !droplet.enteringToilet && droplet.bounces === 0) {
+        hasAirborneUntouchedDroplet = true;
+      }
     }
+
+    if (hasAirborneUntouchedDroplet) {
+      sfxManager.startAirStream();
+    } else {
+      sfxManager.stopAirStream();
+    }
+
     // 4. Result system: evaluate each closed attempt independently once all its droplets resolve.
     for (const attempt of this.attempts) {
       if (!attempt.closed || attempt.evaluated) continue;
@@ -1459,7 +1776,7 @@ export class GameScene extends Phaser.Scene {
       attempt.cleanupDelayRemainingMs = 2000;
       attempt.cleanupElapsedMs = 0;
 
-      if (this.levelWon || this.bladderTimedOut || attempt.emittedDroplets === 0) {
+      if (this.levelWon || attempt.emittedDroplets === 0) {
         continue;
       }
 
@@ -1482,7 +1799,7 @@ export class GameScene extends Phaser.Scene {
         this.victoryAccuracy = missedDroplets === 0 ? 1 : successRate;
         this.victoryFirstAttempt = this.levelAttemptCount === 1;
         break;
-      } else {
+      } else if (!this.bladderTimedOut) {
         this.onResult('miss', successRate);
       }
     }
@@ -1494,6 +1811,8 @@ export class GameScene extends Phaser.Scene {
       !this.droplets.some((droplet) => !droplet.landed)
     ) {
       this.timeoutReported = true;
+      sfxManager.setGameplayActive(false);
+      sfxManager.playFart();
       this.onResult('bladder_timeout');
     }
 
@@ -1563,6 +1882,18 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  private getGroundYAt(x: number): number {
+    if (this.layout.targetType !== 'target' || this.layout.useFlatGround) {
+      return this.layout.groundY;
+    }
+    const span = this.layout.target.x - this.activeCharacterX;
+    if (span <= 0) {
+      return Math.max(this.layout.groundY, this.activeCharacterGroundY);
+    }
+    const t = Phaser.Math.Clamp((x - this.activeCharacterX) / span, 0, 1);
+    return Phaser.Math.Linear(this.activeCharacterGroundY, this.layout.groundY, t);
+  }
+
   /**
    * Checks whether a point intersects any solid target surface (toilet porcelain
    * or location-specific solid object/slab colliders) and returns penetration + normal.
@@ -1609,7 +1940,70 @@ export class GameScene extends Phaser.Scene {
           ny = dy >= 0 ? 1 : -1;
         }
 
-        return { dist, nx, ny };
+        return {
+          dist,
+          nx,
+          ny,
+          restitution: rect.restitution,
+          tangentDamping: rect.tangentDamping,
+          bounceJitter: rect.bounceJitter,
+        };
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * Checks whether a droplet hits the character's rotated head/chest or planted legs,
+   * skipping newly emitted droplets right at the pelvis origin so they launch cleanly.
+   */
+  private findCharacterCollision(
+    px: number,
+    py: number,
+    bounces: number
+  ) {
+    const origin = this.streamOrigin;
+    const distFromOrigin = Phaser.Math.Distance.Between(px, py, origin.x, origin.y);
+    if (bounces === 0 && distFromOrigin < 22) {
+      return null;
+    }
+
+    const flipX = this.characterFacingSign;
+    const c = Math.cos(this.bodyAngle);
+    const s = Math.sin(this.bodyAngle);
+    const toWorld = (lx: number, ly: number) => ({
+      x: this.pivotX + flipX * (lx * c - ly * s),
+      y: this.pivotY + (lx * s + ly * c),
+    });
+
+    const head = toWorld(-4, -73);
+    const chest = toWorld(0, -37);
+    const circles: Array<{ x: number; y: number; r: number }> = [
+      { x: head.x, y: head.y, r: 23 },
+    ];
+
+    if (bounces > 0 || distFromOrigin > 32) {
+      circles.push({ x: chest.x, y: chest.y, r: 12 });
+      // Stationary planted legs below waist
+      circles.push({ x: this.pivotX, y: this.pivotY + 34, r: 10 });
+    }
+
+    for (const circle of circles) {
+      const dx = px - circle.x;
+      const dy = py - circle.y;
+      const len = Math.hypot(dx, dy);
+      const dist = len - circle.r;
+      if (dist <= 0) {
+        const safeLen = len || 1;
+        return {
+          dist,
+          nx: dx / safeLen,
+          ny: dy / safeLen,
+          restitution: 0.24,
+          tangentDamping: 0.45,
+          bounceJitter: 14,
+        };
       }
     }
 
@@ -1668,6 +2062,7 @@ export class GameScene extends Phaser.Scene {
     this.emitting = false;
     this.dragMode = null;
     this.activePointerId = null;
+    sfxManager.stopLoops();
 
     if (clearDroplets) {
       this.droplets.forEach((droplet) => droplet.sprite.destroy());
@@ -1689,13 +2084,14 @@ export class GameScene extends Phaser.Scene {
     this.victoryFirstAttempt = false;
     this.timeoutReported = false;
 
-    this.streamGraphics.clear();
     this.drawControls();
     this.onEmittingChange?.(false);
     this.onBladderChange?.(1);
   }
 
   shutdown() {
+    sfxManager.stopAll(true);
+    window.removeEventListener('blur', this.handleWindowBlur);
     this.droplets.forEach((droplet) => droplet.sprite.destroy());
     this.droplets = [];
     this.input.removeAllListeners();

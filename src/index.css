@@ -24,15 +24,14 @@ button {
 }
 
 .game-page {
-  width: min(760px, calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)), calc(74dvh * 1.6));
+  width: min(760px,
+      calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)),
+      calc((100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.6));
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
   padding:
-    max(14px, env(safe-area-inset-top))
-    max(10px, env(safe-area-inset-right))
-    max(14px, env(safe-area-inset-bottom))
-    max(10px, env(safe-area-inset-left));
+    max(12px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -42,7 +41,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .brand {
@@ -59,9 +58,369 @@ button {
 
 .game-meta {
   display: flex;
-  gap: 16px;
+  align-items: center;
+  gap: 14px;
   font-size: 12px;
   font-weight: 700;
+}
+
+.settings-gear-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #2b313c;
+  background: #ffffff;
+  color: #2b313c;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #2b313c;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.settings-gear-button:hover {
+  background: #f3f4f6;
+}
+
+.settings-gear-button:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #2b313c;
+}
+
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 190;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(3px);
+}
+
+.settings-card {
+  width: 100%;
+  max-width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #fffdf7;
+  border: 3px solid #2b313c;
+  border-radius: 18px;
+  padding: 18px 20px 20px;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  color: #2b313c;
+  box-shadow: 0 8px 0 rgba(43, 49, 60, 0.28), 0 20px 40px rgba(15, 23, 42, 0.28);
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.settings-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  line-height: 1.1;
+}
+
+.settings-close-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #2b313c;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #2b313c;
+  cursor: pointer;
+}
+
+.settings-section {
+  padding: 10px 0;
+  border-bottom: 1.5px dashed #e5e7eb;
+}
+
+.settings-section:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.settings-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #6b7280;
+  margin-bottom: 8px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.settings-label {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.settings-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: #4b5563;
+}
+
+.settings-mute-toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border: 2px solid #2b313c;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #2b313c;
+}
+
+.settings-mute-toggle.is-muted {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.settings-slider-row {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.settings-slider-row:last-child {
+  margin-bottom: 0;
+}
+
+.settings-slider-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.settings-slider {
+  width: 100%;
+  accent-color: #16a34a;
+  cursor: pointer;
+}
+
+.settings-slider:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.settings-character-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.settings-character-card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border: 2px solid #d1d5db;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #2b313c;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.settings-character-card.is-selected {
+  border-color: #2b313c;
+  background: #fef9c3;
+  box-shadow: 0 3px 0 #2b313c;
+}
+
+.settings-character-card.is-upcoming {
+  border-style: dashed;
+  background: #f9fafb;
+  color: #9ca3af;
+  cursor: default;
+}
+
+.settings-character-preview {
+  width: 52px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.settings-character-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.settings-character-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.settings-character-upcoming-plus {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.settings-character-upcoming-text {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.settings-controls-hint {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.3;
+  color: #4b5563;
+}
+
+.settings-reset-button {
+  appearance: none;
+  width: 100%;
+  padding: 7px 14px;
+  border: 2px solid #2b313c;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #2b313c;
+}
+
+.reset-progress-button {
+  appearance: none;
+  border: 2px solid #2b313c;
+  background: #ffffff;
+  color: #2b313c;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #2b313c;
+  transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.reset-progress-button:hover {
+  background: #fee2e2;
+  border-color: #b91c1c;
+  color: #b91c1c;
+}
+
+.reset-progress-button:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #2b313c;
+}
+
+.reset-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.reset-confirm-card {
+  width: 100%;
+  max-width: 360px;
+  background: #fffdf7;
+  border: 3px solid #2b313c;
+  border-radius: 18px;
+  padding: 22px 24px;
+  text-align: center;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  box-shadow: 0 8px 0 rgba(43, 49, 60, 0.28), 0 20px 40px rgba(15, 23, 42, 0.28);
+}
+
+.reset-confirm-title {
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #2b313c;
+  letter-spacing: 0.6px;
+  line-height: 1.15;
+}
+
+.reset-confirm-text {
+  margin: 10px 0 20px;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+  color: #4b5563;
+}
+
+.reset-confirm-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.reset-cancel-button,
+.reset-confirm-button {
+  appearance: none;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 7px 20px;
+  border-radius: 999px;
+  border: 2.5px solid #2b313c;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #2b313c;
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+
+.reset-cancel-button:active,
+.reset-confirm-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #2b313c;
+}
+
+.reset-cancel-button {
+  background: #f3f4f6;
+  color: #2b313c;
+}
+
+.reset-confirm-button {
+  background: #ef4444;
+  color: #ffffff;
 }
 
 .game-panel {
@@ -78,15 +437,26 @@ button {
   -webkit-touch-callout: none;
 }
 
-.game-panel:fullscreen {
+.game-panel:fullscreen,
+.game-panel.is-fullscreen-active {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
+  aspect-ratio: auto;
   border: 0;
   border-radius: 0;
   background: #1f242c;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding:
+    env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.game-panel.is-pseudo-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
 }
 
 .game-viewport {
@@ -94,17 +464,22 @@ button {
   width: 100%;
   aspect-ratio: 960 / 600;
   background: #e8e9ed;
+  container-type: inline-size;
+  overflow: hidden;
 }
 
-.game-panel:fullscreen .game-viewport {
-  width: min(100vw, calc(100vh * 1.6));
-  max-height: 100vh;
+.game-panel:fullscreen .game-viewport,
+.game-panel.is-fullscreen-active .game-viewport {
+  width: min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),
+      calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.6));
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
 
 .game-canvas {
   width: 100%;
   height: 100%;
   aspect-ratio: 960 / 600;
+  touch-action: none;
 }
 
 .game-canvas canvas {
@@ -116,26 +491,26 @@ button {
 
 .hud-top-left {
   position: absolute;
-  top: 12px;
-  left: 14px;
+  top: clamp(8px, 1.58cqw, 22px);
+  left: clamp(10px, 1.84cqw, 26px);
   z-index: 10;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: clamp(3px, 0.66cqw, 10px);
   pointer-events: none;
   font-family: 'Patrick Hand', cursive, sans-serif;
 }
 
 .hud-indicator {
   display: grid;
-  grid-template-columns: 58px 86px 34px;
+  grid-template-columns: clamp(46px, 7.63cqw, 118px) clamp(56px, 11.3cqw, 175px) clamp(34px, 5.2cqw, 78px);
   align-items: center;
-  gap: 8px;
+  gap: clamp(5px, 1.05cqw, 16px);
 }
 
 .hud-label {
   color: #2b313c;
-  font-size: 14px;
+  font-size: clamp(11px, 1.84cqw, 28px);
   font-weight: 700;
   letter-spacing: 0.6px;
   line-height: 1;
@@ -143,7 +518,7 @@ button {
 
 .hud-bar-track {
   width: 100%;
-  height: 6px;
+  height: clamp(5px, 0.79cqw, 12px);
   overflow: hidden;
   border-radius: 999px;
   background: rgba(52, 59, 72, 0.16);
@@ -158,7 +533,7 @@ button {
 
 .hud-value {
   color: #2b313c;
-  font-size: 14px;
+  font-size: clamp(11px, 1.84cqw, 28px);
   font-weight: 700;
   text-align: right;
   line-height: 1;
@@ -166,27 +541,27 @@ button {
 
 .hud-top-right {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: clamp(8px, 1.58cqw, 20px);
+  right: clamp(8px, 1.58cqw, 20px);
   z-index: 10;
 }
 
 .hud-bottom-left {
   position: absolute;
-  left: 14px;
-  bottom: 12px;
+  left: clamp(10px, 1.84cqw, 24px);
+  bottom: clamp(8px, 1.58cqw, 20px);
   z-index: 10;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  width: 150px;
+  gap: clamp(2px, 0.53cqw, 8px);
+  width: clamp(104px, 19.7cqw, 240px);
   pointer-events: none;
   font-family: 'Patrick Hand', cursive, sans-serif;
 }
 
 .bladder-label {
   color: #2b313c;
-  font-size: 13px;
+  font-size: clamp(10px, 1.71cqw, 22px);
   font-weight: 700;
   letter-spacing: 0.6px;
   line-height: 1;
@@ -194,9 +569,9 @@ button {
 
 .bladder-bar-track {
   width: 100%;
-  height: 14px;
-  padding: 2px;
-  border: 2px solid #2b313c;
+  height: clamp(11px, 1.84cqw, 22px);
+  padding: clamp(1.5px, 0.26cqw, 3px);
+  border: clamp(1.5px, 0.26cqw, 3px) solid #2b313c;
   border-radius: 6px 8px 5px 7px;
   background: rgba(255, 255, 255, 0.85);
 }
@@ -215,15 +590,15 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 24px 28px 68px;
+  gap: clamp(6px, 1.05cqw, 16px);
+  padding: clamp(14px, 3cqw, 36px) clamp(16px, 3.6cqw, 42px) clamp(48px, 8.9cqw, 96px);
   background: rgba(15, 18, 24, 0.72);
   font-family: 'Patrick Hand', cursive, sans-serif;
 }
 
 .failed-heading {
   color: #ef4444;
-  font-size: 56px;
+  font-size: clamp(32px, 7.37cqw, 84px);
   font-weight: 700;
   letter-spacing: 3px;
   line-height: 1;
@@ -231,9 +606,9 @@ button {
 }
 
 .bladder-overlay-message {
-  max-width: 82%;
+  max-width: 84%;
   color: #ffffff;
-  font-size: 28px;
+  font-size: clamp(16px, 3.68cqw, 44px);
   font-weight: 700;
   letter-spacing: 0.8px;
   line-height: 1.2;
@@ -250,8 +625,8 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 24px 28px;
+  gap: clamp(6px, 1.05cqw, 16px);
+  padding: clamp(14px, 3cqw, 36px) clamp(16px, 3.6cqw, 42px);
   background: rgba(25, 34, 46, 0.62);
   font-family: 'Patrick Hand', cursive, sans-serif;
   animation: victoryPop 0.28s ease-out;
@@ -324,7 +699,7 @@ button {
 .victory-heading {
   position: relative;
   color: #fde047;
-  font-size: 54px;
+  font-size: clamp(32px, 7.1cqw, 82px);
   font-weight: 700;
   letter-spacing: 2.5px;
   line-height: 1;
@@ -333,13 +708,13 @@ button {
 
 .victory-overlay.is-final-completion {
   background: rgba(18, 25, 38, 0.7);
-  gap: 12px;
+  gap: clamp(8px, 1.58cqw, 18px);
 }
 
 .final-celebration-glow {
   position: absolute;
-  width: 520px;
-  height: 240px;
+  width: 68cqw;
+  height: 32cqw;
   border-radius: 50%;
   background: radial-gradient(circle,
       rgba(253, 224, 71, 0.28) 0%,
@@ -354,7 +729,7 @@ button {
 }
 
 .victory-heading.is-final-heading {
-  font-size: 58px;
+  font-size: clamp(32px, 7.63cqw, 86px);
   letter-spacing: 3px;
   text-align: center;
   text-shadow: 4px 4px 0 #2b313c, 0 0 22px rgba(253, 224, 71, 0.45);
@@ -362,7 +737,7 @@ button {
 }
 
 .victory-message.is-final-message {
-  font-size: 32px;
+  font-size: clamp(18px, 4.21cqw, 46px);
   letter-spacing: 1.4px;
   color: #fef08a;
   text-shadow: 2px 2px 0 #2b313c, 0 2px 10px rgba(0, 0, 0, 0.55);
@@ -370,7 +745,7 @@ button {
 }
 
 .overlay-action-button.is-final-button {
-  margin-top: 18px;
+  margin-top: clamp(10px, 2.3cqw, 22px);
   box-shadow: 0 4px 0 #2b313c, 0 8px 20px rgba(22, 163, 74, 0.35);
 }
 
@@ -419,9 +794,9 @@ button {
 
 .victory-message {
   position: relative;
-  max-width: 84%;
+  max-width: 86%;
   color: #ffffff;
-  font-size: 28px;
+  font-size: clamp(16px, 3.68cqw, 44px);
   font-weight: 700;
   letter-spacing: 0.8px;
   line-height: 1.2;
@@ -429,93 +804,89 @@ button {
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
-.victory-subnote {
-  position: relative;
-  margin-top: 6px;
-  color: #7dd3fc;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
 .overlay-action-button {
   position: relative;
-  margin-top: 14px;
-  min-width: 148px;
-  padding: 10px 28px;
+  margin-top: clamp(8px, 1.84cqw, 20px);
+  min-width: clamp(120px, 19.5cqw, 220px);
+  min-height: 44px;
+  padding: clamp(7px, 1.32cqw, 16px) clamp(20px, 3.68cqw, 44px);
   border: 2.5px solid #2b313c;
-  border-radius: 9px 12px 8px 11px;
+  border-radius: 999px;
   background: #16a34a;
   color: #ffffff;
   font-family: 'Patrick Hand', cursive, sans-serif;
-  font-size: 22px;
+  font-size: clamp(16px, 2.89cqw, 36px);
   font-weight: 700;
   letter-spacing: 1.2px;
   line-height: 1.1;
+  box-shadow: 0 3px 0 #2b313c;
+  transition: transform 0.1s ease, background 0.12s ease, box-shadow 0.1s ease;
 }
 
-.overlay-action-button:hover {
-  background: #15803d;
+.overlay-action-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #2b313c;
 }
 
 .bladder-replay-button {
   position: absolute;
-  bottom: 24px;
+  bottom: clamp(14px, 3.16cqw, 38px);
   left: 50%;
   transform: translateX(-50%);
-  min-width: 132px;
-  padding: 10px 28px;
+  min-width: clamp(112px, 17.4cqw, 210px);
+  min-height: 44px;
+  padding: clamp(7px, 1.32cqw, 16px) clamp(22px, 3.68cqw, 44px);
   border: 2.5px solid #2b313c;
-  border-radius: 9px 12px 8px 11px;
+  border-radius: 999px;
   background: #e6b52e;
   color: #2b313c;
   font-family: 'Patrick Hand', cursive, sans-serif;
-  font-size: 22px;
+  font-size: clamp(16px, 2.89cqw, 36px);
   font-weight: 700;
   letter-spacing: 1.2px;
   line-height: 1.1;
-  transition: transform 0.12s ease, background 0.15s ease;
+  box-shadow: 0 3px 0 #2b313c;
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.1s ease;
 }
 
-.bladder-replay-button:hover {
-  background: #f0c23c;
-  transform: translateX(-50%) scale(1.03);
+.bladder-replay-button:active {
+  transform: translateX(-50%) translateY(2px);
+  box-shadow: 0 1px 0 #2b313c;
 }
 
 .fullscreen-button {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 10;
+  right: clamp(8px, 1.58cqw, 18px);
+  bottom: clamp(8px, 1.58cqw, 18px);
+  z-index: 15;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: clamp(36px, 4.47cqw, 48px);
+  height: clamp(36px, 4.47cqw, 48px);
   padding: 0;
-  border: 1px solid rgba(52, 59, 72, 0.16);
+  border: 1px solid rgba(52, 59, 72, 0.2);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   color: #343b48;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   transition: background 0.15s ease, transform 0.12s ease;
 }
 
-.fullscreen-button:hover {
-  background: #ffffff;
-  transform: scale(1.04);
+.fullscreen-button:active {
+  transform: scale(0.94);
 }
 
 .game-instruction-inside {
   position: absolute;
   left: 50%;
-  bottom: 16px;
+  bottom: clamp(10px, 2.1cqw, 22px);
   z-index: 10;
   transform: translateX(-50%);
-  max-width: calc(100% - 560px);
+  max-width: 54cqw;
   color: #2b313c;
   font-family: 'Patrick Hand', cursive, sans-serif;
-  font-size: clamp(16px, 1.8vw, 24px);
+  font-size: clamp(12px, 2cqw, 24px);
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
@@ -524,7 +895,7 @@ button {
 }
 
 .game-instruction-outside {
-  margin-top: 10px;
+  margin-top: 8px;
   padding: 0 8px;
   color: #2b313c;
   font-family: 'Patrick Hand', cursive, sans-serif;
@@ -540,251 +911,75 @@ button {
   left: 50%;
   z-index: 15;
   transform: translate(-50%, -50%);
+  max-width: 92%;
+  padding: 6px 12px;
   color: #ffffff;
   font-family: 'Patrick Hand', cursive, sans-serif;
-  font-size: clamp(20px, 2.5vw, 30px);
+  font-size: clamp(18px, 3.5cqw, 46px);
   font-weight: 700;
   letter-spacing: 1px;
-  line-height: 1.15;
+  line-height: 1.35;
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
   opacity: 1;
   transition: opacity 0.6s ease;
-  text-shadow:
-    -2px -2px 0 #2b313c,
-    2px -2px 0 #2b313c,
-    -2px 2px 0 #2b313c,
-    2px 2px 0 #2b313c,
-    0 3px 8px rgba(0, 0, 0, 0.35);
+  -webkit-text-stroke: 0.14em #2b313c;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
 }
 
 .center-aim-instruction.is-fading {
   opacity: 0;
 }
 
-.game-panel:fullscreen .center-aim-instruction {
-  font-size: clamp(32px, 3.4vw, 52px);
-}
-
-.go-button,
-.retry-button {
-  min-width: 104px;
-  padding: 10px 22px;
-  border: 0;
-  border-radius: 10px;
+.go-button {
+  min-width: clamp(101px, 15.6cqw, 192px);
+  min-height: 52px;
+  padding: clamp(8px, 1.43cqw, 16px) clamp(21px, 3.38cqw, 42px);
+  border: 2.5px solid #2b313c;
+  border-radius: 999px;
   background: #16a34a;
   color: #ffffff;
   font-family: 'Patrick Hand', cursive, sans-serif;
-  font-size: 18px;
+  font-size: clamp(20px, 2.86cqw, 34px);
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
   line-height: 1.1;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
-  transition: background 0.15s ease, transform 0.12s ease;
+  box-shadow: 0 3px 0 #2b313c;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
 }
 
-.go-button:hover {
-  background: #15803d;
+.go-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #2b313c;
 }
 
 .go-button.is-stopping {
   background: #dc2626;
+  border-color: #2b313c;
   color: #ffffff;
-}
-
-.go-button.is-stopping:hover {
-  background: #b91c1c;
+  box-shadow: 0 3px 0 #2b313c;
 }
 
 .retry-button {
+  min-width: clamp(78px, 13.7cqw, 168px);
+  min-height: 40px;
+  padding: clamp(7px, 1.32cqw, 16px) clamp(14px, 2.89cqw, 36px);
+  border: 0;
+  border-radius: clamp(8px, 1.32cqw, 16px);
   background: #343b48;
+  color: #ffffff;
+  font-family: 'Patrick Hand', cursive, sans-serif;
+  font-size: clamp(14px, 2.37cqw, 30px);
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+  transition: background 0.15s ease, transform 0.1s ease;
 }
 
-.game-panel:fullscreen .hud-top-left {
-  top: 18px;
-  left: 21px;
-  gap: 12.15px;
-}
-
-.game-panel:fullscreen .hud-indicator {
-  grid-template-columns: 141px 209px 83px;
-  gap: 19.4px;
-}
-
-.game-panel:fullscreen .hud-label {
-  font-size: 34px;
-  letter-spacing: 1.46px;
-}
-
-.game-panel:fullscreen .hud-bar-track {
-  height: 14.6px;
-}
-
-.game-panel:fullscreen .hud-value {
-  font-size: 34px;
-}
-
-.game-panel:fullscreen .hud-top-right {
-  top: 18px;
-  right: 18px;
-}
-
-.game-panel:fullscreen .go-button,
-.game-panel:fullscreen .retry-button {
-  min-width: 252.7px;
-  padding: 24.3px 53.5px;
-  border-radius: 24.3px;
-  font-size: 43.7px;
-  letter-spacing: 2.43px;
-}
-
-.game-panel:fullscreen .hud-bottom-left {
-  left: 21px;
-  bottom: 18px;
-  width: 240px;
-  gap: 6px;
-}
-
-.game-panel:fullscreen .bladder-label {
-  font-size: 21px;
-  letter-spacing: 0.9px;
-}
-
-.game-panel:fullscreen .bladder-bar-track {
-  height: 22px;
-  padding: 3px;
-  border-width: 3px;
-  border-radius: 9px 12px 8px 10px;
-}
-
-.game-panel:fullscreen .failed-heading,
-.game-panel:fullscreen .victory-heading {
-  font-size: 92px;
-}
-
-.game-panel:fullscreen .bladder-overlay-message,
-.game-panel:fullscreen .victory-message {
-  font-size: 46px;
-}
-
-.game-panel:fullscreen .victory-subnote {
-  font-size: 34px;
-}
-
-.game-panel:fullscreen .overlay-action-button {
-  min-width: 220px;
-  padding: 16px 44px;
-  border-width: 3.5px;
-  font-size: 36px;
-}
-
-.game-panel:fullscreen .bladder-replay-button {
-  bottom: 38px;
-  min-width: 210px;
-  padding: 16px 44px;
-  border-width: 3.5px;
-  font-size: 36px;
-}
-
-@media (max-width: 650px) {
-  .game-page {
-    width: 96vw;
-    padding: 12px 0;
-  }
-
-  .brand {
-    font-size: 16px;
-  }
-
-  .game-meta {
-    gap: 10px;
-    font-size: 10px;
-  }
-
-  .hud-top-left {
-    top: 8px;
-    left: 10px;
-    gap: 3px;
-  }
-
-  .hud-indicator {
-    grid-template-columns: 46px 56px 28px;
-    gap: 5px;
-  }
-
-  .hud-label,
-  .hud-value {
-    font-size: 11px;
-  }
-
-  .hud-bar-track {
-    height: 4px;
-  }
-
-  .hud-top-right {
-    top: 8px;
-    right: 8px;
-  }
-
-  .go-button,
-  .retry-button {
-    min-width: 78px;
-    padding: 7px 14px;
-    font-size: 14px;
-  }
-
-  .fullscreen-button {
-    right: 8px;
-    bottom: 8px;
-    width: 32px;
-    height: 32px;
-  }
-
-  .hud-bottom-left {
-    left: 8px;
-    bottom: 8px;
-    width: 104px;
-    gap: 2px;
-  }
-
-  .bladder-label {
-    font-size: 10px;
-  }
-
-  .bladder-bar-track {
-    height: 10px;
-    border-width: 1.5px;
-  }
-
-  .failed-heading,
-  .victory-heading {
-    font-size: 34px;
-  }
-
-  .bladder-overlay-message,
-  .victory-message {
-    font-size: 18px;
-  }
-
-  .victory-subnote {
-    font-size: 14px;
-  }
-
-  .bladder-replay-button {
-    bottom: 14px;
-    min-width: 102px;
-    padding: 7px 20px;
-    font-size: 16px;
-  }
-
-  .game-instruction-outside {
-    margin-top: 8px;
-    font-size: 14px;
-  }
-}
-
-
+/* 3-Screen Intro Flow */
 .intro-overlay {
   position: absolute;
   inset: 0;
@@ -793,7 +988,7 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px 28px;
+  padding: clamp(10px, 3cqw, 28px);
   background:
     linear-gradient(180deg, #e8e9ed 0%, #e8e9ed 74%, #b9bdc5 74%, #b9bdc5 100%);
   font-family: 'Patrick Hand', cursive, sans-serif;
@@ -838,8 +1033,8 @@ button {
 .intro-card {
   position: relative;
   z-index: 2;
-  max-width: 48%;
-  padding: 18px 24px;
+  max-width: 50cqw;
+  padding: clamp(12px, 2.37cqw, 24px) clamp(16px, 3.16cqw, 32px);
   border: 3px solid #2b313c;
   border-radius: 14px 18px 13px 16px;
   background: rgba(255, 255, 255, 0.94);
@@ -848,12 +1043,12 @@ button {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 8px;
+  gap: clamp(4px, 1.05cqw, 10px);
 }
 
 .intro-title {
   color: #fde047;
-  font-size: 42px;
+  font-size: clamp(26px, 5.53cqw, 58px);
   font-weight: 700;
   letter-spacing: 2px;
   line-height: 0.98;
@@ -862,28 +1057,27 @@ button {
 
 .intro-tagline {
   color: #2b313c;
-  font-size: 16px;
+  font-size: clamp(12px, 2.1cqw, 22px);
   font-weight: 700;
   letter-spacing: 0.4px;
   line-height: 1.2;
 }
 
 .intro-primary-button {
-  margin-top: 4px;
-  min-width: 140px;
-  padding: 8px 22px;
-  font-size: 19px;
+  margin-top: clamp(4px, 0.6cqw, 8px);
+  min-width: clamp(118px, 18.4cqw, 200px);
+  font-size: clamp(15px, 2.5cqw, 26px);
   letter-spacing: 1px;
 }
 
 .intro-howto-screen {
-  gap: 16px;
+  gap: clamp(8px, 2.1cqw, 20px);
   background: rgba(232, 233, 237, 0.97);
 }
 
 .howto-heading {
   color: #fde047;
-  font-size: 46px;
+  font-size: clamp(24px, 6cqw, 58px);
   font-weight: 700;
   letter-spacing: 2px;
   line-height: 1;
@@ -893,12 +1087,12 @@ button {
 .howto-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  width: min(640px, 92%);
+  gap: clamp(8px, 2.37cqw, 24px);
+  width: min(86cqw, 94%);
 }
 
 .howto-card {
-  padding: 16px 18px;
+  padding: clamp(8px, 2cqw, 20px) clamp(10px, 2.37cqw, 22px);
   border: 2.5px solid #2b313c;
   border-radius: 12px 15px 11px 14px;
   background: #ffffff;
@@ -907,35 +1101,35 @@ button {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 6px;
+  gap: clamp(3px, 0.79cqw, 8px);
 }
 
 .howto-visual {
   position: relative;
   width: 100%;
-  height: 82px;
+  height: clamp(44px, 10.8cqw, 108px);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: clamp(6px, 1.3cqw, 14px);
   border-radius: 8px;
   background: #f2f4f7;
   border: 1.5px dashed #cbd2dc;
 }
 
 .howto-char-img {
-  height: 70px;
+  height: 84%;
   width: auto;
   transform: rotate(-10deg);
 }
 
 .howto-arc-badge {
-  padding: 2px 9px;
+  padding: 2px clamp(6px, 1.18cqw, 12px);
   border: 2px solid #2b313c;
   border-radius: 999px;
   background: #fde047;
   color: #2b313c;
-  font-size: 13px;
+  font-size: clamp(10px, 1.71cqw, 18px);
   font-weight: 700;
   letter-spacing: 0.6px;
 }
@@ -944,13 +1138,13 @@ button {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 78px;
+  width: clamp(46px, 10.2cqw, 96px);
   height: 20px;
   transform: rotate(-16deg);
 }
 
 .howto-arrow-shaft {
-  width: 60px;
+  width: 78%;
   height: 5px;
   border-radius: 999px;
   background: #16a36a;
@@ -977,14 +1171,14 @@ button {
 .howto-card-title {
   margin-top: 2px;
   color: #2b313c;
-  font-size: 20px;
+  font-size: clamp(13px, 2.63cqw, 26px);
   font-weight: 700;
   letter-spacing: 0.6px;
 }
 
 .howto-card-desc {
   color: #4b5563;
-  font-size: 16px;
+  font-size: clamp(11px, 2.1cqw, 20px);
   line-height: 1.2;
 }
 
@@ -1007,99 +1201,77 @@ button {
 }
 
 .start-peeing-button {
-  padding: 14px 36px;
-  border: 3px solid #2b313c;
-  border-radius: 12px 16px 11px 14px;
+  min-height: 48px;
+  padding: clamp(10px, 1.84cqw, 18px) clamp(26px, 4.74cqw, 52px);
+  border: 2.5px solid #2b313c;
+  border-radius: 999px;
   background: #16a34a;
   color: #ffffff;
-  font-size: 30px;
+  font-size: clamp(20px, 3.95cqw, 40px);
   font-weight: 700;
   letter-spacing: 1.5px;
-  box-shadow: 5px 5px 0 #2b313c, 0 10px 24px rgba(0, 0, 0, 0.25);
-  transition: transform 0.12s ease, background 0.12s ease;
-}
-
-.start-peeing-button:hover {
-  background: #15803d;
-  transform: translateY(-2px);
+  box-shadow: 0 3px 0 #2b313c;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.1s ease;
 }
 
 .start-peeing-button:active {
-  transform: translateY(1px);
-  box-shadow: 2px 2px 0 #2b313c;
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #2b313c;
 }
 
-@media (max-width: 640px) {
-  .intro-card {
-    max-width: 92%;
-    padding: 16px 20px;
+@media (hover: hover) {
+  .overlay-action-button:hover {
+    background: #15803d;
   }
 
-  .intro-title {
-    font-size: 38px;
+  .bladder-replay-button:hover {
+    background: #f0c23c;
+    transform: translateX(-50%) scale(1.03);
   }
 
-  .intro-tagline {
-    font-size: 16px;
+  .fullscreen-button:hover {
+    background: #ffffff;
+    transform: scale(1.04);
   }
 
-  .howto-heading {
-    font-size: 32px;
+  .go-button:hover {
+    background: #15803d;
   }
 
-  .howto-cards {
-    gap: 10px;
+  .go-button.is-stopping:hover {
+    background: #b91c1c;
   }
 
-  .howto-card {
-    padding: 10px 12px;
-  }
-
-  .howto-visual {
-    height: 60px;
-  }
-
-  .howto-char-img {
-    height: 52px;
-  }
-
-  .howto-card-title {
-    font-size: 16px;
-  }
-
-  .howto-card-desc {
-    font-size: 13px;
-  }
-
-  .start-peeing-button {
-    padding: 10px 26px;
-    font-size: 22px;
+  .start-peeing-button:hover {
+    background: #15803d;
+    transform: translateY(-2px);
   }
 }
 
-
+/* Portrait Rotate Screen */
 .rotate-overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 120;
   display: flex;
   align-items: center;
   justify-content: center;
   padding:
-    max(20px, env(safe-area-inset-top))
-    max(20px, env(safe-area-inset-right))
-    max(20px, env(safe-area-inset-bottom))
-    max(20px, env(safe-area-inset-left));
-  background: rgba(24, 30, 41, 0.92);
+    max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: #e8e9ed;
+  background-image:
+    linear-gradient(to right, rgba(163, 168, 177, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(163, 168, 177, 0.25) 1px, transparent 1px);
+  background-size: 64px 64px;
   font-family: 'Patrick Hand', cursive, sans-serif;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .rotate-card {
-  max-width: 320px;
+  max-width: 310px;
   width: 100%;
-  padding: 24px 22px;
+  padding: 24px 20px;
   border: 3px solid #2b313c;
   border-radius: 14px 18px 13px 16px;
   background: #ffffff;
@@ -1108,51 +1280,43 @@ button {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10px;
+  gap: 14px;
 }
 
-.rotate-icon {
-  color: #16a34a;
-  animation: rotateHint 1.8s ease-in-out infinite;
+.rotate-illustration {
+  width: 128px;
+  height: auto;
+  animation: rotateNudge 2s ease-in-out infinite;
 }
 
-@keyframes rotateHint {
+@keyframes rotateNudge {
+
   0%,
   100% {
-    transform: rotate(0deg);
+    transform: rotate(0deg) scale(1);
   }
+
   50% {
-    transform: rotate(90deg);
+    transform: rotate(4deg) scale(1.03);
   }
 }
 
 .rotate-heading {
   color: #fde047;
-  font-size: 32px;
+  font-size: 30px;
   font-weight: 700;
   letter-spacing: 1.5px;
-  line-height: 1;
-  text-shadow: 2px 2px 0 #2b313c;
+  line-height: 1.05;
+  text-shadow: 2.5px 2.5px 0 #2b313c;
 }
 
-.rotate-message {
-  color: #2b313c;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
+/* Mobile landscape & compact height viewports */
 @media (max-height: 540px) {
   .game-page {
-    width: min(
-      calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)),
-      calc((100dvh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.6)
-    );
+    width: min(calc(100vw - 12px - env(safe-area-inset-left) - env(safe-area-inset-right)),
+        calc((100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.6));
     padding:
-      max(6px, env(safe-area-inset-top))
-      max(8px, env(safe-area-inset-right))
-      max(6px, env(safe-area-inset-bottom))
-      max(8px, env(safe-area-inset-left));
+      max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
   }
 
   .topbar {
@@ -1160,7 +1324,7 @@ button {
   }
 
   .brand {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .subtitle {
@@ -1172,84 +1336,70 @@ button {
   }
 
   .game-instruction-outside {
-    margin-top: 4px;
-    font-size: 10.5px;
+    margin-top: 3px;
+    font-size: 11px;
   }
+}
 
-  .intro-card {
-    max-width: 56%;
-    padding: 12px 18px;
-    gap: 5px;
-  }
-
-  .intro-title {
-    font-size: 32px;
-  }
-
-  .intro-tagline {
-    font-size: 13.5px;
-  }
-
-  .intro-primary-button {
-    min-width: 120px;
-    padding: 6px 18px;
+@media (max-width: 650px) {
+  .brand {
     font-size: 16px;
   }
 
-  .intro-howto-screen {
-    gap: 8px;
-    padding: 10px 14px;
-  }
-
-  .howto-heading {
-    font-size: 28px;
-  }
-
-  .howto-cards {
+  .game-meta {
     gap: 10px;
+    font-size: 11px;
   }
 
-  .howto-card {
-    padding: 8px 10px;
-    gap: 4px;
+  .game-instruction-outside {
+    font-size: 13px;
   }
+}
 
-  .howto-visual {
-    height: 48px;
-  }
 
-  .howto-char-img {
-    height: 42px;
-  }
+/* High-contrast HUD on dark night/space backgrounds */
+.hud-top-left.is-dark-hud .hud-label,
+.hud-top-left.is-dark-hud .hud-value,
+.hud-bottom-left.is-dark-hud .bladder-label,
+.game-instruction-inside.is-dark-hud {
+  color: #f8fafc;
+  text-shadow:
+    -1px -1px 0 rgba(17, 24, 39, 0.9),
+    1px -1px 0 rgba(17, 24, 39, 0.9),
+    -1px 1px 0 rgba(17, 24, 39, 0.9),
+    1px 1px 0 rgba(17, 24, 39, 0.9),
+    0 2px 4px rgba(0, 0, 0, 0.6);
+}
 
-  .howto-card-title {
-    font-size: 15px;
-  }
+.hud-top-left.is-dark-hud .hud-bar-track {
+  background: rgba(255, 255, 255, 0.28);
+}
 
-  .howto-card-desc {
-    font-size: 12.5px;
-  }
+.hud-bottom-left.is-dark-hud .bladder-bar-track {
+  border-color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.72);
+}
 
-  .start-peeing-button {
-    padding: 9px 24px;
-    font-size: 22px;
-  }
 
-  .victory-heading,
-  .failed-heading {
-    font-size: 36px;
-  }
+/* High-contrast HUD on dark night/space backgrounds */
+.hud-top-left.is-dark-hud .hud-label,
+.hud-top-left.is-dark-hud .hud-value,
+.hud-bottom-left.is-dark-hud .bladder-label,
+.game-instruction-inside.is-dark-hud {
+  color: #f8fafc;
+  text-shadow:
+    -1px -1px 0 rgba(17, 24, 39, 0.9),
+    1px -1px 0 rgba(17, 24, 39, 0.9),
+    -1px 1px 0 rgba(17, 24, 39, 0.9),
+    1px 1px 0 rgba(17, 24, 39, 0.9),
+    0 2px 4px rgba(0, 0, 0, 0.6);
+}
 
-  .victory-heading.is-final-heading {
-    font-size: 38px;
-  }
+.hud-top-left.is-dark-hud .hud-bar-track {
+  background: rgba(255, 255, 255, 0.28);
+}
 
-  .victory-message,
-  .bladder-overlay-message {
-    font-size: 18px;
-  }
-
-  .victory-message.is-final-message {
-    font-size: 20px;
-  }
+.hud-bottom-left.is-dark-hud .bladder-bar-track {
+  border-color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.72);
 }

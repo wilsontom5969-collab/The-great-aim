@@ -5,3 +5,8 @@ dist/
 *.tsbuildinfo
 .env
 .env.*
+
+# Local backups and temporary files
+backups/
+*.bak
+*.before-*
