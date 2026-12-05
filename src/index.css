@@ -102,17 +102,16 @@ button {
 }
 
 .settings-card {
-  width: 100%;
-  max-width: 420px;
+  width: min(92vw, 520px);
   max-height: 90vh;
   overflow-y: auto;
   background: #fffdf7;
   border: 3px solid #2b313c;
-  border-radius: 18px;
-  padding: 18px 20px 20px;
+  border-radius: 20px;
+  padding: 18px 22px 20px;
   font-family: 'Patrick Hand', cursive, sans-serif;
   color: #2b313c;
-  box-shadow: 0 8px 0 rgba(43, 49, 60, 0.28), 0 20px 40px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 8px 0 rgba(43, 49, 60, 0.28), 0 24px 48px rgba(15, 23, 42, 0.32);
 }
 
 .settings-header {
@@ -120,16 +119,16 @@ button {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
-  padding-bottom: 8px;
+  padding-bottom: 10px;
   border-bottom: 2px solid #e5e7eb;
 }
 
 .settings-title {
   margin: 0;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
-  letter-spacing: 0.6px;
-  line-height: 1.1;
+  letter-spacing: 0.8px;
+  line-height: 1;
 }
 
 .settings-close-button {
@@ -137,18 +136,29 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border: 2px solid #2b313c;
+  width: 32px;
+  height: 32px;
+  border: 2.5px solid #2b313c;
   border-radius: 999px;
-  background: #f3f4f6;
+  background: #ffffff;
   color: #2b313c;
+  box-shadow: 0 2px 0 #2b313c;
   cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.settings-close-button:hover {
+  background: #f3f4f6;
+}
+
+.settings-close-button:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #2b313c;
 }
 
 .settings-section {
-  padding: 10px 0;
-  border-bottom: 1.5px dashed #e5e7eb;
+  padding: 12px 0;
+  border-bottom: 2px dashed #e5e7eb;
 }
 
 .settings-section:last-child {
@@ -159,9 +169,9 @@ button {
 .settings-section-title {
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.8px;
+  letter-spacing: 1px;
   color: #6b7280;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .settings-row {
@@ -169,18 +179,19 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .settings-label {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
+  color: #2b313c;
 }
 
 .settings-value {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  color: #4b5563;
+  color: #2b313c;
 }
 
 .settings-mute-toggle {
@@ -188,21 +199,28 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 14px;
-  border: 2px solid #2b313c;
+  padding: 5px 15px;
+  border: 2.5px solid #2b313c;
   border-radius: 999px;
-  background: #dcfce7;
-  color: #166534;
+  background: #16a34a;
+  color: #ffffff;
   font-family: inherit;
   font-size: 14px;
   font-weight: 700;
+  letter-spacing: 0.4px;
   cursor: pointer;
   box-shadow: 0 2px 0 #2b313c;
+  transition: transform 0.1s ease, background 0.15s ease;
 }
 
 .settings-mute-toggle.is-muted {
-  background: #fee2e2;
-  color: #991b1b;
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.settings-mute-toggle:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #2b313c;
 }
 
 .settings-slider-row {
@@ -233,24 +251,27 @@ button {
 
 .settings-character-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 
 .settings-character-card {
   appearance: none;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 10px 8px;
-  border: 2px solid #d1d5db;
-  border-radius: 12px;
+  aspect-ratio: 1 / 1.15;
+  padding: 6px;
+  border: 2.5px solid #d1d5db;
+  border-radius: 14px;
   background: #ffffff;
-  color: #2b313c;
-  font-family: inherit;
   cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.12s ease;
+}
+
+.settings-character-card:hover {
+  border-color: #6b7280;
+  transform: translateY(-1px);
 }
 
 .settings-character-card.is-selected {
@@ -259,46 +280,21 @@ button {
   box-shadow: 0 3px 0 #2b313c;
 }
 
-.settings-character-card.is-upcoming {
-  border-style: dashed;
-  background: #f9fafb;
-  color: #9ca3af;
-  cursor: default;
-}
-
 .settings-character-preview {
-  width: 52px;
-  height: 56px;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  display: block;
 }
 
-.settings-character-name {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.settings-character-badge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: #16a34a;
-  color: #ffffff;
-}
-
-.settings-character-upcoming-plus {
-  font-size: 24px;
-  line-height: 1;
-}
-
-.settings-character-upcoming-text {
-  font-size: 12px;
-  font-weight: 700;
+.settings-character-preview[data-character="character04"] {
+  filter: drop-shadow(0.5px 0 0 #202019) drop-shadow(-0.5px 0 0 #202019)
+    drop-shadow(0 0.5px 0 #202019) drop-shadow(0 -0.5px 0 #202019);
 }
 
 .settings-controls-hint {
-  margin: 0 0 10px;
-  font-size: 15px;
+  margin: 0 0 12px;
+  font-size: 16px;
   line-height: 1.3;
   color: #4b5563;
 }
@@ -306,16 +302,27 @@ button {
 .settings-reset-button {
   appearance: none;
   width: 100%;
-  padding: 7px 14px;
-  border: 2px solid #2b313c;
+  padding: 8px 16px;
+  border: 2.5px solid #2b313c;
   border-radius: 999px;
-  background: #fee2e2;
-  color: #b91c1c;
+  background: #e6b52e;
+  color: #2b313c;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
+  letter-spacing: 0.5px;
   cursor: pointer;
-  box-shadow: 0 2px 0 #2b313c;
+  box-shadow: 0 3px 0 #2b313c;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.settings-reset-button:hover {
+  background: #f0c23c;
+}
+
+.settings-reset-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #2b313c;
 }
 
 .reset-progress-button {
@@ -513,7 +520,7 @@ button {
   font-size: clamp(11px, 1.84cqw, 28px);
   font-weight: 700;
   letter-spacing: 0.6px;
-  line-height: 1;
+  line-height: 1.2;
 }
 
 .hud-bar-track {
@@ -536,7 +543,7 @@ button {
   font-size: clamp(11px, 1.84cqw, 28px);
   font-weight: 700;
   text-align: right;
-  line-height: 1;
+  line-height: 1.2;
 }
 
 .hud-top-right {
@@ -547,6 +554,8 @@ button {
 }
 
 .hud-bottom-left {
+  transform: scale(1.65);
+  transform-origin: bottom left;
   position: absolute;
   left: clamp(10px, 1.84cqw, 24px);
   bottom: clamp(8px, 1.58cqw, 20px);
@@ -564,7 +573,7 @@ button {
   font-size: clamp(10px, 1.71cqw, 22px);
   font-weight: 700;
   letter-spacing: 0.6px;
-  line-height: 1;
+  line-height: 1.2;
 }
 
 .bladder-bar-track {
@@ -707,19 +716,19 @@ button {
 }
 
 .victory-overlay.is-final-completion {
-  background: rgba(18, 25, 38, 0.7);
-  gap: clamp(8px, 1.58cqw, 18px);
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(2px);
+  gap: clamp(10px, 1.8cqw, 20px);
 }
 
 .final-celebration-glow {
   position: absolute;
-  width: 68cqw;
-  height: 32cqw;
-  border-radius: 50%;
-  background: radial-gradient(circle,
-      rgba(253, 224, 71, 0.28) 0%,
-      rgba(125, 211, 252, 0.14) 45%,
-      rgba(253, 224, 71, 0) 72%);
+  width: 90cqw;
+  height: 60cqw;
+  background: radial-gradient(ellipse at center,
+      rgba(253, 224, 71, 0.22) 0%,
+      rgba(125, 211, 252, 0.08) 42%,
+      rgba(253, 224, 71, 0) 70%);
   pointer-events: none;
   animation: finalGlowPulse 2.2s ease-in-out infinite;
 }
@@ -828,6 +837,11 @@ button {
   box-shadow: 0 1px 0 #2b313c;
 }
 
+.victory-overlay:not(.is-final-completion) .overlay-action-button {
+  background: #e6b52e;
+  color: #2b313c;
+}
+
 .bladder-replay-button {
   position: absolute;
   bottom: clamp(14px, 3.16cqw, 38px);
@@ -854,27 +868,18 @@ button {
   box-shadow: 0 1px 0 #2b313c;
 }
 
-.fullscreen-button {
+.fullscreen-button,
+.fullscreen-settings {
   position: absolute;
-  right: clamp(8px, 1.58cqw, 18px);
-  bottom: clamp(8px, 1.58cqw, 18px);
   z-index: 15;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: clamp(36px, 4.47cqw, 48px);
-  height: clamp(36px, 4.47cqw, 48px);
-  padding: 0;
-  border: 1px solid rgba(52, 59, 72, 0.2);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.88);
-  color: #343b48;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  transition: background 0.15s ease, transform 0.12s ease;
+  width: 36px;
+  height: 36px;
+  bottom: clamp(8px, 1.58cqw, 18px);
+  right: clamp(8px, 1.58cqw, 18px);
 }
 
-.fullscreen-button:active {
-  transform: scale(0.94);
+.fullscreen-settings {
+  right: calc(clamp(8px, 1.58cqw, 18px) + 36px + 8px);
 }
 
 .game-instruction-inside {
@@ -1201,6 +1206,9 @@ button {
 }
 
 .start-peeing-button {
+  position: absolute;
+  top: 28%;
+  translate: 0 -50%;
   min-height: 48px;
   padding: clamp(10px, 1.84cqw, 18px) clamp(26px, 4.74cqw, 52px);
   border: 2.5px solid #2b313c;
@@ -1224,14 +1232,13 @@ button {
     background: #15803d;
   }
 
+  .victory-overlay:not(.is-final-completion) .overlay-action-button:hover {
+    background: #f0c23c;
+  }
+
   .bladder-replay-button:hover {
     background: #f0c23c;
     transform: translateX(-50%) scale(1.03);
-  }
-
-  .fullscreen-button:hover {
-    background: #ffffff;
-    transform: scale(1.04);
   }
 
   .go-button:hover {
@@ -1371,28 +1378,12 @@ button {
     0 2px 4px rgba(0, 0, 0, 0.6);
 }
 
-.hud-top-left.is-dark-hud .hud-bar-track {
-  background: rgba(255, 255, 255, 0.28);
-}
-
-.hud-bottom-left.is-dark-hud .bladder-bar-track {
-  border-color: #e2e8f0;
-  background: rgba(15, 23, 42, 0.72);
-}
-
-
-/* High-contrast HUD on dark night/space backgrounds */
 .hud-top-left.is-dark-hud .hud-label,
 .hud-top-left.is-dark-hud .hud-value,
-.hud-bottom-left.is-dark-hud .bladder-label,
-.game-instruction-inside.is-dark-hud {
-  color: #f8fafc;
-  text-shadow:
-    -1px -1px 0 rgba(17, 24, 39, 0.9),
-    1px -1px 0 rgba(17, 24, 39, 0.9),
-    -1px 1px 0 rgba(17, 24, 39, 0.9),
-    1px 1px 0 rgba(17, 24, 39, 0.9),
-    0 2px 4px rgba(0, 0, 0, 0.6);
+.hud-bottom-left.is-dark-hud .bladder-label {
+  -webkit-text-stroke: 0.09em #111827;
+  paint-order: stroke fill;
+  text-shadow: 0 0.08em 0.12em rgba(0, 0, 0, 0.45);
 }
 
 .hud-top-left.is-dark-hud .hud-bar-track {

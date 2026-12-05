@@ -206,7 +206,7 @@ class SfxManager {
 
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.26, now + 0.035);
+    gain.gain.linearRampToValueAtTime(1.0, now + 0.035);
 
     source.connect(gain);
     gain.connect(this.sfxGain ?? this.masterGain);

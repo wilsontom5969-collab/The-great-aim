@@ -2,21 +2,75 @@ export const SAVE_STORAGE_KEY = 'the_great_aim_save_v1';
 export const PREFS_STORAGE_KEY = 'the_great_aim_prefs_v1';
 export const SAVE_VERSION = 1;
 export const PREFS_VERSION = 1;
-export const MAX_GAME_LEVEL = 21;
+export const MAX_GAME_LEVEL = 23;
 
 export interface CharacterOption {
   id: string;
   name: string;
   previewSrc: string;
   textureSrc: string;
+  waistY: number;
+  bendTopY: number;
+  bendBottomY: number;
+  pelvisX: number;
+  pelvisY: number;
 }
 
 export const CHARACTER_CATALOG: CharacterOption[] = [
   {
     id: 'character01',
-    name: 'THE GREAT AIMER',
-    previewSrc: '/characters/character01-hq.png',
+    name: 'Character 1',
+    previewSrc: '/characters/character01-preview.png',
     textureSrc: '/characters/character01-hq.png',
+    waistY: 780,
+    bendTopY: 660,
+    bendBottomY: 805,
+    pelvisX: 682,
+    pelvisY: 794,
+  },
+  {
+    id: 'character02',
+    name: 'Character 2',
+    previewSrc: '/characters/character02-preview.png',
+    textureSrc: '/characters/character02-hq.png',
+    waistY: 775,
+    bendTopY: 655,
+    bendBottomY: 805,
+    pelvisX: 689,
+    pelvisY: 836,
+  },
+  {
+    id: 'character03',
+    name: 'Character 3',
+    previewSrc: '/characters/character03-preview.png',
+    textureSrc: '/characters/character03-hq.png',
+    waistY: 775,
+    bendTopY: 655,
+    bendBottomY: 810,
+    pelvisX: 758,
+    pelvisY: 876,
+  },
+  {
+    id: 'character04',
+    name: 'Character 4',
+    previewSrc: '/characters/character04-preview.png',
+    textureSrc: '/characters/character04-hq.png',
+    waistY: 775,
+    bendTopY: 655,
+    bendBottomY: 810,
+    pelvisX: 681,
+    pelvisY: 862,
+  },
+  {
+    id: 'character05',
+    name: 'Character 5',
+    previewSrc: '/characters/character05-preview.png',
+    textureSrc: '/characters/character05-hq.png',
+    waistY: 775,
+    bendTopY: 655,
+    bendBottomY: 805,
+    pelvisX: 680,
+    pelvisY: 737,
   },
 ];
 

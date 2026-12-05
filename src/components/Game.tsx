@@ -19,7 +19,7 @@ import {
 type Status = 'ready' | 'hit' | 'miss' | 'bladder_timeout' | 'completed';
 type IntroStep = 'enter' | 'how_to_play' | 'ready_to_play' | 'playing';
 
-const MAX_LEVEL = 21;
+const MAX_LEVEL = 23;
 
 const BLADDER_FAILURE_MESSAGES = [
   'YOUR BLADDER RAN OUT OF BATTERY.',
@@ -82,26 +82,40 @@ function pickRandom(items: string[], exclude?: string | null) {
   return source[Math.floor(Math.random() * source.length)];
 }
 
+function getRequestedLevelFromUrl(): number | null {
+  if (typeof window === 'undefined') return null;
+  const raw = new URLSearchParams(window.location.search).get('level');
+  if (!raw) return null;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed) || parsed < 1 || parsed > MAX_LEVEL) return null;
+  return parsed;
+}
+
 export default function Game() {
-  const initialSave = useMemo(() => loadSavedGame(), []);
+  const requestedLevel = useMemo(() => getRequestedLevelFromUrl(), []);
+  const initialSave = useMemo(
+    () => (requestedLevel !== null ? null : loadSavedGame()),
+    [requestedLevel]
+  );
   const initialPrefs = useMemo(() => loadPreferences(), []);
   const mountRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
   const consecutiveFailsRef = useRef(initialSave?.settings.consecutiveFails ?? 0);
-  const levelRef = useRef(initialSave?.currentLevel ?? 1);
+  const levelRef = useRef(requestedLevel ?? initialSave?.currentLevel ?? 1);
+  const characterIdRef = useRef(initialPrefs.characterId);
   const perfectBeastUsedRef = useRef(initialSave?.settings.perfectBeastUsed ?? false);
   const lastVictoryMessageRef = useRef<string | null>(null);
   const completedLevelsRef = useRef<number[]>(initialSave?.completedLevels ?? []);
   const unlockedLevelsRef = useRef<number[]>(initialSave?.unlockedLevels ?? [1]);
   const statusRef = useRef<Status>(initialSave?.status ?? 'ready');
   const introStepRef = useRef<IntroStep>(
-    initialSave?.introCompleted ? 'playing' : 'enter'
+    requestedLevel !== null || initialSave?.introCompleted ? 'playing' : 'enter'
   );
 
   const [status, setStatus] = useState<Status>(initialSave?.status ?? 'ready');
   const [introStep, setIntroStep] = useState<IntroStep>(
-    initialSave?.introCompleted ? 'playing' : 'enter'
+    requestedLevel !== null || initialSave?.introCompleted ? 'playing' : 'enter'
   );
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -124,7 +138,7 @@ export default function Game() {
   const [hudTheme, setHudTheme] = useState({ topDark: false, bottomDark: false });
   const [failureMessage, setFailureMessage] = useState(BLADDER_FAILURE_MESSAGES[0]);
   const [victoryMessage, setVictoryMessage] = useState(NORMAL_VICTORY_MESSAGES[0]);
-  const [level, setLevel] = useState(initialSave?.currentLevel ?? 1);
+  const [level, setLevel] = useState(requestedLevel ?? initialSave?.currentLevel ?? 1);
 
   useEffect(() => {
     levelRef.current = level;
@@ -137,6 +151,11 @@ export default function Game() {
   useEffect(() => {
     introStepRef.current = introStep;
   }, [introStep]);
+
+  useEffect(() => {
+    characterIdRef.current = prefs.characterId;
+    getScene()?.setCharacter(prefs.characterId);
+  }, [prefs.characterId]);
 
   useEffect(() => {
     sfxManager.applyAudioSettings(prefs.masterVolume, prefs.sfxVolume, prefs.muted);
@@ -158,6 +177,7 @@ export default function Game() {
 
   const persistProgress = useCallback(
     (overrides?: Partial<SavedGameState>) => {
+      if (requestedLevel !== null) return;
       const scene = gameRef.current?.scene.getScene('GameScene') as
         | GameScene
         | undefined;
@@ -189,7 +209,7 @@ export default function Game() {
 
       saveGameState(nextState);
     },
-    []
+    [requestedLevel]
   );
 
   useEffect(() => {
@@ -292,9 +312,10 @@ export default function Game() {
           statusRef.current !== 'hit' &&
           statusRef.current !== 'completed' &&
           statusRef.current !== 'bladder_timeout';
-        scene.setCharacter(initialPrefs.characterId);
+        scene.setCharacter(characterIdRef.current);
         scene.setGameplayActive(shouldBeActive);
-      }
+      },
+      requestedLevel ?? undefined
     );
 
     const game = new Phaser.Game({
@@ -679,22 +700,6 @@ export default function Game() {
           <div className="brand">THE GREAT AIM</div>
           <div className="subtitle">Pissing Game</div>
         </div>
-
-        <div className="game-meta">
-          <span>LEVEL {level} / {MAX_LEVEL}</span>
-          <button
-            type="button"
-            className="settings-gear-button"
-            onClick={() => {
-              sfxManager.unlock();
-              setShowSettings(true);
-            }}
-            aria-label="Open Settings"
-            title="Settings"
-          >
-            <Settings size={15} />
-          </button>
-        </div>
       </header>
 
       <section
@@ -708,10 +713,11 @@ export default function Game() {
 
           {(introStep === 'ready_to_play' || introStep === 'playing') && (
             <>
-              <div
-                className={`hud-top-left${hudTheme.topDark ? ' is-dark-hud' : ''}`}
-                aria-hidden="true"
-              >
+              {status !== 'completed' && (
+                <div
+                  className={`hud-top-left${hudTheme.topDark ? ' is-dark-hud' : ''}`}
+                  aria-hidden="true"
+                >
                 <div className="hud-indicator">
                   <span className="hud-label">ANGLE</span>
                   <div className="hud-bar-track">
@@ -728,6 +734,7 @@ export default function Game() {
                   <span className="hud-value">{powerPercent}%</span>
                 </div>
               </div>
+              )}
 
               <div className="hud-top-right">
                 {introStep === 'playing' &&
@@ -743,27 +750,36 @@ export default function Game() {
                   )}
               </div>
 
-              <div
-                className={`hud-bottom-left${hudTheme.bottomDark ? ' is-dark-hud' : ''}`}
-                aria-hidden="true"
-              >
-                <span className="bladder-label">BLADDER ENERGY</span>
-                <div className="bladder-bar-track">
-                  <div
-                    className="bladder-bar-fill"
-                    style={{ width: `${Math.max(0, Math.min(100, bladderEnergy * 100))}%` }}
-                  />
+              {status !== 'completed' && (
+                <div
+                  className={`hud-bottom-left${hudTheme.bottomDark ? ' is-dark-hud' : ''}`}
+                  aria-hidden="true"
+                >
+                  <span className="bladder-label">BLADDER ENERGY</span>
+                  <div className="bladder-bar-track">
+                    <div
+                      className="bladder-bar-fill"
+                      style={{ width: `${Math.max(0, Math.min(100, bladderEnergy * 100))}%` }}
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
+              <button type="button" className="settings-gear-button fullscreen-settings"
+                aria-label="Open Settings" title="Settings" onClick={() => {
+                  sfxManager.unlock();
+                  setShowSettings(true);
+                }}>
+                <Settings size={18} />
+              </button>
               <button
                 type="button"
-                className="fullscreen-button"
+                className="settings-gear-button fullscreen-button"
                 onClick={handleToggleFullscreen}
                 aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
                 title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
               >
-                {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+                {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
               </button>
 
               {isFullscreen && (
@@ -791,7 +807,10 @@ export default function Game() {
             <div className="intro-overlay intro-enter-screen" role="dialog" aria-modal="true">
               <div className="intro-stage-art" aria-hidden="true">
                 <img
-                  src="/characters/character01-hq.png"
+                  src={
+                    CHARACTER_CATALOG.find((character) => character.id === prefs.characterId)
+                      ?.textureSrc ?? '/characters/character01-hq.png'
+                  }
                   alt=""
                   className="intro-character-art"
                 />
@@ -947,61 +966,6 @@ export default function Game() {
             </div>
           )}
         </div>
-      </section>
-
-      {!isFullscreen && (
-        <div
-          className={`game-instruction-outside${
-            level > 1 ? ' is-level-status' : ''
-          }`}
-        >
-          {level === 1 ? CONTROL_INSTRUCTION : `LEVEL ${level} / ${MAX_LEVEL}`}
-        </div>
-      )}
-
-      {isPortraitMobile && (
-        <div className="rotate-overlay" role="dialog" aria-modal="true">
-          <div className="rotate-card">
-            <svg
-              className="rotate-illustration"
-              viewBox="0 0 120 84"
-              aria-hidden="true"
-            >
-              <rect
-                x="14"
-                y="14"
-                width="30"
-                height="52"
-                rx="6"
-                fill="#fde047"
-                stroke="#2b313c"
-                strokeWidth="3"
-              />
-              <circle cx="29" cy="59" r="2.5" fill="#2b313c" />
-              <path
-                d="M52 24 C66 16, 78 20, 84 30"
-                fill="none"
-                stroke="#16a34a"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
-              <polygon points="88,34 76,31 85,22" fill="#16a34a" />
-              <rect
-                x="62"
-                y="42"
-                width="48"
-                height="28"
-                rx="5"
-                fill="#ffffff"
-                stroke="#2b313c"
-                strokeWidth="3"
-              />
-              <circle cx="104" cy="56" r="2.2" fill="#2b313c" />
-            </svg>
-            <div className="rotate-heading">ROTATE YOUR PHONE TO PLAY</div>
-          </div>
-        </div>
-      )}
       {showSettings && (
         <div
           className="settings-overlay"
@@ -1097,6 +1061,8 @@ export default function Game() {
                       key={char.id}
                       type="button"
                       className={`settings-character-card${selected ? ' is-selected' : ''}`}
+                      aria-label={char.name}
+                      aria-pressed={selected}
                       onClick={() => {
                         setPrefs((prev) => ({ ...prev, characterId: char.id }));
                         getScene()?.setCharacter(char.id);
@@ -1106,29 +1072,17 @@ export default function Game() {
                         src={char.previewSrc}
                         alt={char.name}
                         className="settings-character-preview"
+                        data-character={char.id}
+                        draggable={false}
                       />
-                      <span className="settings-character-name">{char.name}</span>
-                      {selected && (
-                        <span className="settings-character-badge">SELECTED</span>
-                      )}
                     </button>
                   );
                 })}
-                <div className="settings-character-card is-upcoming" aria-hidden="true">
-                  <span className="settings-character-upcoming-plus">+</span>
-                  <span className="settings-character-upcoming-text">
-                    MORE COMING SOON
-                  </span>
-                </div>
               </div>
             </div>
 
             <div className="settings-section">
-              <div className="settings-section-title">CONTROLS &amp; PROGRESS</div>
-              <p className="settings-controls-hint">
-                Drag the character&apos;s upper body to aim, drag the green arrow to set
-                pressure, and tap GO to shoot.
-              </p>
+              <div className="settings-section-title">PROGRESS</div>
               <button
                 type="button"
                 className="settings-reset-button"
@@ -1174,6 +1128,61 @@ export default function Game() {
                 RESET PROGRESS
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      </section>
+
+      {!isFullscreen && (
+        <div
+          className={`game-instruction-outside${
+            level > 1 ? ' is-level-status' : ''
+          }`}
+        >
+          {level === 1 ? CONTROL_INSTRUCTION : `LEVEL ${level} / ${MAX_LEVEL}`}
+        </div>
+      )}
+
+      {isPortraitMobile && (
+        <div className="rotate-overlay" role="dialog" aria-modal="true">
+          <div className="rotate-card">
+            <svg
+              className="rotate-illustration"
+              viewBox="0 0 120 84"
+              aria-hidden="true"
+            >
+              <rect
+                x="14"
+                y="14"
+                width="30"
+                height="52"
+                rx="6"
+                fill="#fde047"
+                stroke="#2b313c"
+                strokeWidth="3"
+              />
+              <circle cx="29" cy="59" r="2.5" fill="#2b313c" />
+              <path
+                d="M52 24 C66 16, 78 20, 84 30"
+                fill="none"
+                stroke="#16a34a"
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+              <polygon points="88,34 76,31 85,22" fill="#16a34a" />
+              <rect
+                x="62"
+                y="42"
+                width="48"
+                height="28"
+                rx="5"
+                fill="#ffffff"
+                stroke="#2b313c"
+                strokeWidth="3"
+              />
+              <circle cx="104" cy="56" r="2.2" fill="#2b313c" />
+            </svg>
+            <div className="rotate-heading">ROTATE YOUR PHONE TO PLAY</div>
           </div>
         </div>
       )}
